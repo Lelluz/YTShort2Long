@@ -140,8 +140,14 @@ fun EditorScreen(viewModel: EditorViewModel) {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.padding(12.dp)) {
-                            VideoPreview(source, settings, editable = !export.active && !ui.importing,
-                                showHandles = tab == 1, onTransform = viewModel::transform, onError = viewModel::message)
+                            if (export.active) {
+                                // Unmount the player to release its decoder and GL textures before export.
+                                Text("Anteprima sospesa durante l'esportazione", Modifier.fillMaxWidth().padding(16.dp),
+                                    style = MaterialTheme.typography.bodyMedium)
+                            } else {
+                                VideoPreview(source, settings, editable = !ui.importing,
+                                    showHandles = tab == 1, onTransform = viewModel::transform, onError = viewModel::message)
+                            }
                         }
                     }
                     DurationSummary(source, settings)

@@ -95,6 +95,9 @@ class ExportService : Service() {
                 val engine = Transformer.Builder(this@ExportService)
                     .setVideoMimeType(MimeTypes.VIDEO_H264)
                     .setAudioMimeType(MimeTypes.AUDIO_AAC)
+                    // HDR decoder initialization and image/video transitions can exceed the
+                    // physical-device default of 10 seconds. Keep a finite stall watchdog.
+                    .setMaxDelayBetweenMuxerSamplesMs(60_000)
                     .addListener(object : Transformer.Listener {
                         override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                             val completed = File(target.parentFile, target.name.removeSuffix(".partial"))
@@ -107,8 +110,19 @@ class ExportService : Service() {
                         }
 
                         override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+                            val guidance = when (exportException.errorCode) {
+                                ExportException.ERROR_CODE_MUXING_TIMEOUT ->
+                                    "La scrittura del video si è bloccata. Riprova dopo aver chiuso le altre app video."
+                                ExportException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+                                ExportException.ERROR_CODE_DECODER_INIT_FAILED ->
+                                    "Il dispositivo non riesce a decodificare questo formato. Prova una copia MP4 H.264/SDR."
+                                ExportException.ERROR_CODE_ENCODING_FORMAT_UNSUPPORTED,
+                                ExportException.ERROR_CODE_ENCODER_INIT_FAILED ->
+                                    "Encoder video non disponibile. Chiudi le altre app video e riprova."
+                                else -> "Impossibile completare il video. Riprova o importa una copia MP4 H.264/SDR."
+                            }
                             finish(ExportState(phase = ExportPhase.ERROR,
-                                error = "Esportazione non riuscita (codice ${exportException.errorCode}). Prova un video H.264/MP4 o un altro dispositivo."))
+                                error = "$guidance (Codice ${exportException.errorCode})"))
                         }
                     }).build()
                 transformer = engine
