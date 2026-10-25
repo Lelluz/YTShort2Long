@@ -136,3 +136,18 @@ Implemented on 2026-10-25:
 | README local links, anchors and images | PASS — 25 references checked, local paths and anchors valid |
 
 Evidence is retained in ignored `.tools/release-unsigned-check.log`, `.tools/release-incomplete-signing.log`, `.tools/release-signed-check.log`, `.tools/release-signature-check.log`, `.tools/release-restored-unsigned.log`, and `.tools/verify-release-signing.ps1`. No permanent production signing key was generated. GitHub repository secrets were not configured, no tag was pushed, and no GitHub Actions run or public Release was created. Remote publishing remains to be verified after the maintainer completes the one-time setup and pushes a version tag. Changes are committed locally; no push.
+
+## Version 1.0.4 — hosted release lint fix
+
+The user supplied the first GitHub Actions run log for `v1.0.3`. The signing-secret presence check and release-tooling tests had completed, but `:app:lintDebug` failed with `OldTargetApi` for `targetSdk = 36`. The warning was promoted to an error by `warningsAsErrors`; local SDK metadata had not produced the same advisory in the previous checks.
+
+Added a documented exception for only `OldTargetApi`, consistent with the intentionally pinned, validated API 36 target. Other lint issues still fail the build. A target-SDK upgrade remains separate work requiring compatibility testing. Version is now 1.0.4 / code 5, so a new tag can include the fix without rewriting the failed `v1.0.3` tag. README and release documentation explain this policy.
+
+Validation on 2026-10-25:
+
+| Check | Result |
+| --- | --- |
+| `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --rerun-tasks` | PASS — 99 tasks executed, 16 JVM tests passed, lint reports no issues, debug and unsigned release APKs built |
+| Release signed with the production key | PASS — Android `apksigner verify` succeeds; actual version 1.0.4 matches `v1.0.4`; staged APK and checksum verified |
+
+Evidence: ignored `.tools/release-1.0.4-check.log`, `.tools/release-1.0.4-signed.log`, `.tools/release-1.0.4-signature.log`, and `.tools/release-1.0.4/`. Signing credentials stay outside the repository and were not printed. No device instrumentation was rerun because this change affects release configuration only. The fixed GitHub run and public release still require pushing the new commits and tag; no push was performed by the agent.
