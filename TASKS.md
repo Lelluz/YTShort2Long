@@ -52,3 +52,22 @@ Validation on Windows / JDK 17 / Android SDK 36; runtime tests on the existing A
 New runtime coverage checks repeated paused preview redraws using actual TextureView pixels, including a midtone canvas color, and a portrait export with a 12-second outro, audio and rotation-aware output dimensions. Existing export, transform, service, gallery/share and cancellation coverage also passes.
 
 The user's Pixel running Android 17 and the original failing source video were not available locally. The precise cause of that file's 7002 muxer timeout therefore remains unconfirmed; the resource and watchdog changes must be retested on that device. HDR tone mapping is configured but physical HDR codec support is not claimed as verified. No push was performed.
+
+## Follow-up — real Pixel camera sample
+
+On 2026-10-25 the user supplied an alternative local Pixel camera recording. The original failing video remains unavailable. The opt-in `LocalVideoCompatibilityTest` was added without including private media in the repository; see README for reproduction commands.
+
+Source inspected on the Android 15 emulator: HEVC/H.265 SDR, encoded 1920×1080 with rotation metadata producing a 1080×1920 portrait display, 30 fps, duration 58,657 ms, AAC stereo at 48 kHz. Additional camera metadata tracks are present.
+
+| Check using version 1.0.1 | Result |
+| --- | --- |
+| Import through content URI | PASS |
+| Original portrait preview | PASS — visible source frame captured and visually inspected |
+| Switch to 16:9, seek to the middle, repeated paused zoom/redraw | PASS — visible source frame captured and visually inspected |
+| Preview release during foreground export | PASS — PlayerView removed from the editor |
+| Full source with 1-second intro and extended outro | PASS — complete 1920×1080 MP4, exactly 181,000 ms, audio track present |
+| Decode output frames in intro/source/outro | PASS |
+| Opt-in instrumentation run | PASS — one test, 225.991 seconds |
+| Test APK build and `:app:lintDebug` | PASS |
+
+The exported MP4 (71,300,199 bytes), preview images and test evidence are retained under the ignored `.tools` directory for local review. This sample did not reproduce the reported errors in 1.0.1 on the emulator. No additional production-code change was needed. Physical Pixel / Android 17 verification and the original failing video's exact cause remain outside the executed coverage. All media processing stayed local; no push was performed.
