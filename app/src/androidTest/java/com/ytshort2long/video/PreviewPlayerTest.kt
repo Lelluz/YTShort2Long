@@ -61,7 +61,7 @@ class PreviewPlayerTest {
                         }
                     }
                     withTimeout(15_000) { firstFrame.await() }
-                    for ((index, color) in listOf(Color.MAGENTA, Color.CYAN, Color.BLUE).withIndex()) {
+                    for ((index, color) in listOf(Color.MAGENTA, Color.CYAN, Color.rgb(70, 100, 145)).withIndex()) {
                         settings.set(settings.get().copy(canvasColor = color,
                             transform = CanvasTransform(zoom = 1f + index * 0.1f)))
                         activity.onActivity { player!!.setVideoEffects(VideoFrameProcessor.REDRAW) }

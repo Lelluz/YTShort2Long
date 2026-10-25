@@ -107,6 +107,24 @@ class VideoExportTest {
         }
     }
 
+    @Test fun originalPortraitAspectAndLongOutroExportWithAudio() = runBlocking {
+        withWorkspace { work ->
+            val source = VideoTestFixtures.makePortraitSource(context, work)
+            val settings = EditorSettings(outro = PaddingSegment(12_000, color = Color.rgb(70, 100, 145)))
+            val result = File(work, "portrait-outro.mp4")
+            VideoTestFixtures.export(context, CompositionFactory.create(source, settings, work), result)
+            MediaMetadataRetriever().use { retriever ->
+                retriever.setDataSource(result.absolutePath)
+                assertEquals("360", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH))
+                assertEquals("640", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT))
+                assertEquals("yes", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))
+                assertTrue(abs(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toLong() - 13_200) < 120)
+                frame(retriever, 500_000) { assertColor(Color.RED, it.getPixel(180, 160)) }
+                frame(retriever, 12_500_000) { assertColor(Color.rgb(70, 100, 145), it.getPixel(180, 320)) }
+            }
+        }
+    }
+
     @Test fun foregroundExportCanBeSavedAndSharedThroughContentUris() = runBlocking {
         withWorkspace { work ->
             val source = VideoTestFixtures.makePortraitSource(context, work)

@@ -14,7 +14,6 @@ import androidx.media3.effect.GlShaderProgram
 import com.ytshort2long.model.CanvasGeometry
 import com.ytshort2long.model.EditorSettings
 import com.ytshort2long.model.OutputSize
-import kotlin.math.pow
 
 /** The same shader and normalized geometry are used for preview and export. */
 @OptIn(UnstableApi::class)
@@ -57,12 +56,10 @@ private class CanvasProgram(
             program.setSamplerTexIdUniform("uTexSampler", inputTexId, 0)
             program.setFloatsUniform("uContentSize", floatArrayOf(bounds.width, bounds.height))
             program.setFloatsUniform("uOffset", floatArrayOf(current.transform.offsetX, -current.transform.offsetY))
-            // Media3 intermediate SDR textures use linear RGB BT.709.
-            fun linear(shift: Int): Float {
-                val srgb = ((current.canvasColor ushr shift) and 255) / 255f
-                return if (srgb <= 0.04045f) srgb / 12.92f else ((srgb + 0.055f) / 1.055f).pow(2.4f)
-            }
-            program.setFloatsUniform("uBackground", floatArrayOf(linear(16), linear(8), linear(0)))
+            // Media3 1.9.3 uses non-linear BT.709 for its default SDR working space.
+            // Preview and export both tone-map HDR to SDR before this effect.
+            fun channel(shift: Int) = ((current.canvasColor ushr shift) and 255) / 255f
+            program.setFloatsUniform("uBackground", floatArrayOf(channel(16), channel(8), channel(0)))
             program.bindAttributesAndUniforms()
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
             GlUtil.checkGlError()
