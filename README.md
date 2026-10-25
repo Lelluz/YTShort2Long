@@ -14,6 +14,11 @@
   </p>
 
   <p>
+    <a href="https://github.com/Lelluz/YTShort2Long/releases/latest/download/YTShort2Long.apk"><img src="https://img.shields.io/badge/Download-latest%20APK-FF0033?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download the latest Android APK"></a>
+  </p>
+
+  <p>
+    <a href="#download">Download</a> ·
     <a href="#features">Features</a> ·
     <a href="#preview">Preview</a> ·
     <a href="#quick-start">Quick start</a> ·
@@ -27,6 +32,12 @@
 Keep the original framing or switch to a **16:9 canvas**, fine-tune the composition, and export a ready-to-share MP4. Add a title card, a closing message, or extra time with independent intro and outro controls.
 
 Built with **Kotlin, Jetpack Compose, Material 3, and Jetpack Media3**. The app has an **Italian-language interface**, a pure-black AMOLED theme, and red accents.
+
+## Download
+
+Get **YTShort2Long.apk** from the [latest GitHub Release](https://github.com/Lelluz/YTShort2Long/releases/latest), open it on your Android device, and allow installation from your browser or file manager when prompted. Requires **Android 10 or later**.
+
+Each automated release includes a signed APK, release notes, and a SHA-256 checksum. APK downloads become available when the first signed release is published. Maintainers can follow the [release setup guide](docs/RELEASING.md) to enable publishing.
 
 ## Features
 
@@ -95,7 +106,7 @@ The installable debug APK is generated at:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-For a release build, run `:app:assembleRelease`. It generates an **unsigned release APK**; configure your signing key before distributing it. Dependency versions are pinned, and the Gradle wrapper verifies its distribution checksum.
+For a release build, run `:app:assembleRelease`. With all four signing environment variables configured, it generates a **signed release APK**; without them, local release builds remain unsigned. See the [signing and release guide](docs/RELEASING.md) for setup and publishing via version tags. Dependency versions are pinned, and the Gradle wrapper verifies its distribution checksum.
 
 ## Testing
 
