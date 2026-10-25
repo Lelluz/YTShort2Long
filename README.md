@@ -1,110 +1,184 @@
-# YTShort2Long
+<div align="center">
+  <img src="app/src/main/res/drawable-nodpi/app_logo.png" alt="YTShort2Long app icon" width="176" height="176">
 
-Editor video Android nativo in **Kotlin, Jetpack Compose e Material 3**, con interfaccia italiana e tema scuro. L'elaborazione avviene sul dispositivo con Jetpack Media3; i video non vengono caricati online.
+  <h1>YTShort2Long</h1>
 
-## Funzioni
+  <p><strong>Give your short videos more room.</strong></p>
+  <p>A native Android video editor for reframing clips, adding intros and outros,<br>and extending your timeline — with all processing on your device.</p>
 
-- Importazione con Storage Access Framework, senza accesso globale alla galleria.
-- Intro e outro indipendenti, da 0 a 600 secondi, anche frazionari, in accordion inizialmente chiusi.
-- Sfondo personalizzato tramite Hex `#RRGGBB`.
-- Testo distinto per intro/outro, colore, dimensione, box con colore/opacità e posizione alto/centro/basso.
-- Proporzioni originali di default entro 1920×1080, senza ingrandimento; canvas 16:9 a 1920×1080 attivabile.
-- Video centrato e proporzionato; pinch-to-zoom, trascinamento, quattro maniglie angolari, cursori equivalenti e ripristino.
-- Ritaglio del contenuto oltre il canvas e anteprima con lo stesso shader dell'esportazione.
-- Riproduzione e scrubber sull'intera timeline, inclusi intro e outro; audio originale conservato e silenzio negli intervalli aggiunti.
-- Preset «Estendi ad almeno 3:01», che non accorcia video o padding già più lunghi.
-- Esportazione MP4 H.264/AAC SDR, massimo 30 fps, con servizio in primo piano, progresso reale, stima del tempo e annullamento.
-- Logo ricolorato con nero AMOLED `#000000` e rosso YouTube `#FF0033`, icona adattiva entro l'area sicura Android e interfaccia nera con accenti rossi e dettagli grigi neutri.
-- Salvataggio in `Movies/YTShort2Long` e condivisione su YouTube, con selettore Android come alternativa se YouTube non è installato.
-- Ripristino della bozza dopo ricreazione dell'Activity; il rendering prosegue quando l'Activity passa in background.
+  <p>
+    <img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 10 and above">
+    <img src="https://img.shields.io/badge/Kotlin-2.2.21-7F52FF?style=flat-square&amp;logo=kotlin&amp;logoColor=white" alt="Kotlin 2.2.21">
+    <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square" alt="Built with Jetpack Compose">
+    <img src="https://img.shields.io/badge/Processing-On--device-FF0033?style=flat-square" alt="On-device video processing">
+  </p>
 
-Il formato e la durata del file sono controllati dall'app; la classificazione finale del caricamento dipende da YouTube.
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#preview">Preview</a> ·
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#build-from-source">Build from source</a> ·
+    <a href="#testing">Testing</a>
+  </p>
+</div>
 
-## Avvio e compilazione
+---
 
-Richiede **JDK 17**, Android SDK **36** e Build Tools **35.0.0**. Android minimo: **10 / API 29**. Target: **API 36**.
+Keep the original framing or switch to a **16:9 canvas**, fine-tune the composition, and export a ready-to-share MP4. Add a title card, a closing message, or extra time with independent intro and outro controls.
 
-1. Apri questa cartella in Android Studio e seleziona JDK 17 come Gradle JDK.
-2. Installa la piattaforma Android 36 tramite SDK Manager. Android Studio genera `local.properties` con il percorso SDK.
-3. Avvia la configurazione `app` su un dispositivo o emulatore.
+Built with **Kotlin, Jetpack Compose, Material 3, and Jetpack Media3**. The app has an **Italian-language interface**, a pure-black AMOLED theme, and red accents.
 
-Da PowerShell, con SDK configurato:
+## Features
+
+| | What you can do |
+| --- | --- |
+| **🎬 Reframe your video** | Preserve the original aspect ratio by default, or use a 1920 × 1080 landscape canvas. Pinch to zoom, drag to reposition, or adjust with corner handles and sliders. |
+| **⏱ Extend the timeline** | Set intro and outro durations independently, from 0 to 600 seconds each, including fractional seconds. The **Extend to at least 3:01** preset adds time without shortening longer edits. |
+| **✍️ Make it yours** | Customize backgrounds with hex colors. Give each intro/outro its own text, font size, text color, box color, opacity, and top/center/bottom placement. |
+| **▶️ Preview the whole edit** | Play and scrub through intro, source video, and outro. Preview and export use the same canvas shader. Original audio is preserved, with silence in the added segments. |
+| **📤 Export and share** | Export H.264/AAC SDR MP4 at up to 30 fps, with progress and cancellation. Save to the gallery or share to YouTube through Android. |
+| **🔒 Keep processing local** | Pick individual videos through Android's document picker. Editing and rendering happen on-device, without uploading your media or requesting broad gallery access. |
+
+**Designed for everyday editing:** collapsible intro/outro controls, gesture alternatives, draft restoration after Activity recreation, and background export through a foreground service.
+
+## Preview
+
+<p align="center">
+  <img src="docs/images/editor.png" alt="YTShort2Long home screen with a black AMOLED background, white text, a portrait-to-landscape illustration, and a red Import video button" width="280">
+  <br>
+  <sub>The Italian interface, with pure AMOLED black and red accents.</sub>
+</p>
+
+## Quick start
+
+1. **Import a clip** — tap **Importa video** and choose a video with Android's document picker.
+2. **Add time and text** — open the intro/outro sections under **Padding e durata**. Scrub into either segment to preview your changes.
+3. **Choose your framing** — keep the original aspect ratio, or enable 16:9 under **Formato e canvas**. Adjust the video with gestures, handles, or sliders; reset to center when needed.
+4. **Export** — tap **Esporta video**. Rendering continues in the background; cancel from the app or its notification. The preview pauses during export to free video resources.
+5. **Save or share** — choose **Salva in Galleria** or **Condividi su YouTube**. Gallery files are saved under `Movies/YTShort2Long`. If YouTube is unavailable, Android opens the share chooser.
+
+Save/share actions use the **last completed export**. Export again after making further changes.
+
+> **About YouTube:** the app controls the exported file's format and duration. YouTube determines how an uploaded video is classified.
+
+## Build from source
+
+### Requirements
+
+| Component | Version |
+| --- | --- |
+| Android device or emulator | Android 10+ / API 29+ |
+| JDK | 17 |
+| Android SDK | Platform 36 |
+| Android Build Tools | 35.0.0 |
+| Target SDK | API 36 |
+| Gradle | 8.13 — wrapper included |
+
+Open the repository in Android Studio, select **JDK 17** as the Gradle JDK, and install the required SDK packages through SDK Manager. Android Studio creates `local.properties` with your SDK path. Run the **app** configuration on a device or emulator.
+
+To build from a terminal with the SDK configured:
+
+```bash
+# macOS / Linux
+./gradlew :app:assembleDebug
+```
 
 ```powershell
+# Windows / PowerShell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 .\gradlew.bat :app:assembleDebug
-.\gradlew.bat :app:testDebugUnitTest :app:lintDebug
-.\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-Su macOS/Linux usa `./gradlew`. Il wrapper Gradle 8.13 è incluso e verifica il checksum della distribuzione. Le versioni delle dipendenze sono fissate.
-
-APK installabile: `app/build/outputs/apk/debug/app-debug.apk`. La build release genera un APK **non firmato**: configura la tua chiave prima della distribuzione.
-
-## Uso
-
-1. Tocca **Importa video** e seleziona il file.
-2. In **Padding e durata**, apri gli accordion intro/outro per impostare durata e testo. Sposta lo scrubber negli intervalli aggiunti per vedere il risultato.
-3. In **Formato e canvas**, attiva il 16:9 e regola il video con gesti o cursori. Le maniglie restano sul bounding box effettivo: quando escono dal canvas, puoi usare i cursori o ripristinare la centratura.
-4. Tocca **Esporta video**. L'anteprima viene sospesa per liberare le risorse video. Puoi annullare dalla schermata o dalla notifica.
-5. Al termine, scegli **Salva in Galleria** o **Condividi su YouTube**. I pulsanti si riferiscono all'ultima esportazione completata; dopo ulteriori modifiche, esporta una nuova versione.
-
-L'autorizzazione alle notifiche su Android 13+ è facoltativa per il rendering. Il servizio usa `mediaProcessing` su Android 15+ e `dataSync` sulle versioni precedenti.
-
-## Struttura
+The installable debug APK is generated at:
 
 ```text
-app/src/main/java/com/ytshort2long/
-  model/  # Impostazioni, timeline, dimensioni e geometria pura
-  data/   # Metadata, MediaStore e FileProvider
-  ui/     # ViewModel / StateFlow, schermata Compose e player
-  video/  # Shader GPU, immagini di padding, composizione e servizio export
+app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Vedi [AGENT.md](AGENT.md), [ARCHITECTURE.md](ARCHITECTURE.md) e [TASKS.md](TASKS.md). Ogni modifica è registrata con un Conventional Commit locale; nessun push.
+For a release build, run `:app:assembleRelease`. It generates an **unsigned release APK**; configure your signing key before distributing it. Dependency versions are pinned, and the Gradle wrapper verifies its distribution checksum.
 
-## Verifica
+## Testing
 
-- Test JVM: fitting, crop, spostamento, ancoraggio di tutte le maniglie, limiti numerici, timeline, preset e parser Hex.
-- Test Android: avvio schermata e rendering MP4 reale da una sorgente sintetica; controllo dei pixel intro/video/outro, testo, bande colorate, zoom/pan, dimensioni, durata e presenza della traccia audio. Verifica del servizio in primo piano, annullamento con pulizia dei file parziali, MediaStore e URI di condivisione.
-- `lintDebug` tratta gli avvisi come errori. Sono esclusi soltanto i suggerimenti di aggiornamento delle dipendenze, perché le versioni sono fissate come insieme verificato.
+Run JVM tests and lint, then the Android suite with a connected device or emulator:
 
-I risultati effettivi dell'esecuzione sono riportati in [TASKS.md](TASKS.md).
+```bash
+./gradlew :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:connectedDebugAndroidTest
+```
 
-### Prova facoltativa con un video locale
+On Windows, replace `./gradlew` with `.\gradlew.bat`.
 
-`LocalVideoCompatibilityTest` verifica un video reale fornito localmente: importazione tramite content URI, anteprima originale/16:9, seek e redraw, rilascio del player durante l'export, MP4 completo con intro/outro e traccia audio. Il video non viene incluso nel repository. Senza l'argomento `localVideo=true`, questa prova viene saltata.
+| Area | Coverage |
+| --- | --- |
+| **Editing models** | Fit, crop, movement, corner anchoring, numeric bounds, timeline calculations, duration presets, and hex color parsing. |
+| **Android runtime** | UI startup, preview redraws, real MP4 rendering, intro/video/outro pixels, text, zoom/pan/crop, output dimensions and duration, and audio-track presence. |
+| **Export lifecycle** | Foreground service, cancellation and partial-file cleanup, MediaStore saves, and content-URI sharing. |
+| **Static analysis** | Lint warnings are treated as errors. Only dependency-upgrade advisories are excluded for the pinned toolchain. |
 
-Con un emulatore/dispositivo connesso e `adb` nel PATH:
+See [TASKS.md](TASKS.md) for executed checks, results, and device-specific validation history.
+
+<details>
+<summary><strong>Test with your own local video</strong></summary>
+
+`LocalVideoCompatibilityTest` exercises a real local file: content-URI import, original/16:9 preview, seeking and redraws, player release during export, and a complete MP4 with intro/outro and an audio track. Test media is not committed to the repository. This test is skipped unless `localVideo=true` is supplied.
+
+With a device/emulator connected and `adb` on your PATH, run these commands from PowerShell:
 
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell mkdir -p /sdcard/Android/data/com.ytshort2long/files
-adb push "percorso-del-video.mp4" /sdcard/Android/data/com.ytshort2long/files/camera-sample.mp4
+adb push "path-to-video.mp4" /sdcard/Android/data/com.ytshort2long/files/camera-sample.mp4
 adb shell am instrument -w -r -e class com.ytshort2long.video.LocalVideoCompatibilityTest -e localVideo true com.ytshort2long.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
-Le due immagini di anteprima e `camera-compatibility-export.mp4` restano nella stessa directory del dispositivo per l'ispezione. La copia temporanea in MediaStore viene eliminata al termine. Il test mantiene un limite di 15 minuti per il rendering e controlla fotogrammi in intro, video e outro.
+The two preview images, `camera-compatibility-export.mp4`, and `camera-export-trace.json` remain in the device's app files directory for inspection. The temporary MediaStore copy is removed when the test finishes. Rendering has a 15-minute timeout; output checks sample frames from the intro, source, and outro.
 
-Per provare l'ultimo video già selezionato nell'app, aggiungi `-e useLatestGrant true`: viene usato il permesso URI persistente e il video originale non viene eliminato. `-e exportLandscape false` verifica l'output nelle proporzioni originali; `-e introMs 0` esclude l'intro. Il test salva anche `camera-export-trace.json`, contenente i contatori e i timestamp della pipeline. Sui dispositivi fisici sblocca lo schermo prima della prova; il test lo mantiene acceso fino alla fine. Se sono collegati più dispositivi, specifica il seriale tramite `adb -s`.
+| Optional argument | Behavior |
+| --- | --- |
+| `-e useLatestGrant true` | Use the most recently granted video URI instead of the copied sample. The original video is not deleted. |
+| `-e exportLandscape false` | Export using the original aspect ratio. |
+| `-e introMs 0` | Exclude the intro. |
 
-### Verifiche su dispositivo fisico
+Unlock physical devices before testing; the test keeps the screen awake. If multiple devices are connected, select one with `adb -s SERIAL`.
 
-- Video verticali con metadata di rotazione 90°/270°, orizzontali, silenziosi e con audio udibile.
-- Sorgenti H.264, HEVC/HDR e frame rate variabile, inclusa la sincronizzazione audio nelle transizioni.
-- Export con solo intro, solo outro, entrambi o nessuno; confronto di testo, sfondo e crop con l'anteprima.
-- Rotazione dello schermo, background, notifica negata, annullamento, memoria piena, URI revocato e codec non supportato.
-- Galleria e condivisione su YouTube, con e senza l'app installata; TalkBack, font grandi e schermi piccoli.
+</details>
 
-## Limiti operativi
+<details>
+<summary><strong>Physical-device verification checklist</strong></summary>
 
-Il servizio resiste alla ricreazione dell'Activity, ma non riprende un export dopo la terminazione del processo o un arresto forzato. I file parziali vengono eliminati alla cancellazione e al successivo avvio del rendering. Gli MP4 completati sono conservati nello spazio privato dell'app per la condivisione; salva in Galleria per conservarli indipendentemente dall'app. Il supporto dei formati e le prestazioni dipendono dai codec del dispositivo; l'encoder può ridurre la risoluzione se quella richiesta non è supportata. Il testo troppo lungo per il canvas viene troncato con ellissi, nello stesso modo in anteprima ed esportazione.
+- Portrait sources with 90°/270° rotation metadata, landscape sources, and clips with or without audio.
+- H.264, HEVC/HDR, variable frame rates, and audible synchronization across segment boundaries.
+- Intro only, outro only, both, or neither; compare text, background, and crop between preview and export.
+- Screen rotation, backgrounding, denied notifications, cancellation, low storage, revoked URIs, and unsupported codecs.
+- Gallery saves, sharing with/without YouTube installed, TalkBack, large fonts, and small screens.
 
-## Riferimenti tecnici
+</details>
 
-- [Media3 Transformer](https://developer.android.com/media/media3/transformer)
-- [Composizioni con più media](https://developer.android.com/media/media3/transformer/composition)
-- [Tipi di foreground service Android](https://developer.android.com/develop/background-work/services/fgs/service-types)
-- [Compatibilità Android Gradle Plugin 8.13](https://developer.android.com/build/releases/agp-8-13-0-release-notes)
+## Project structure
+
+```text
+app/src/main/java/com/ytshort2long/
+├── model/   Editing settings, timeline, dimensions, and geometry
+├── data/    Video metadata, MediaStore, and FileProvider
+├── ui/      ViewModel, StateFlow, Compose screens, and preview player
+└── video/   GPU shader effects, padding frames, composition, and export service
+```
+
+Explore the [architecture](ARCHITECTURE.md), [implementation and validation log](TASKS.md), and [development guidelines](AGENT.md).
+
+## Runtime notes
+
+- Export survives Activity recreation and app backgrounding, but does not resume after process termination or a force stop.
+- Partial files are removed on cancellation and at the next export. Completed MP4s remain in private app storage for sharing; save them to the gallery to keep them independently of the app.
+- Format support and performance depend on device codecs. The encoder may reduce resolution if the requested output is unsupported. Original-aspect output fits within 1920 × 1080 without upscaling.
+- Text that exceeds the canvas is truncated with an ellipsis, consistently in preview and export.
+- On Android 13+, notification permission is optional for rendering. The export service uses `mediaProcessing` on Android 15+ and `dataSync` on earlier versions.
+
+## Built with
+
+- [Jetpack Media3 Transformer](https://developer.android.com/media/media3/transformer) — on-device video processing.
+- [Media3 compositions](https://developer.android.com/media/media3/transformer/composition) — combining source video with intro/outro segments.
+- [Android foreground services](https://developer.android.com/develop/background-work/services/fgs/service-types) — background export lifecycle.
+- [Android Gradle Plugin 8.13](https://developer.android.com/build/releases/agp-8-13-0-release-notes) — pinned Android build tooling.
