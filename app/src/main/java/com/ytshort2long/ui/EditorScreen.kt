@@ -266,38 +266,38 @@ internal fun PaddingControls(title: String, value: PaddingSegment, onChange: (Pa
             if (expanded) {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val number = duration.replace(',', '.').toDoubleOrNull()
-            val valid = number != null && number.isFinite() && number in 0.0..600.0
-            OutlinedTextField(value = duration, onValueChange = {
-                if (it.length <= 8) {
-                    duration = it
-                    it.replace(',', '.').toDoubleOrNull()?.takeIf { n -> n.isFinite() && n in 0.0..600.0 }
-                        ?.let { n -> onChange(value.copy(durationMs = (n * 1000).toLong())) }
-                }
-            }, label = { Text("Durata $title (secondi)") }, isError = !valid, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                supportingText = { Text(if (valid) "0 disattiva l'intervallo · massimo 600 s" else "Inserisci 0–600 s. Il valore non è stato applicato.") },
-                modifier = Modifier.fillMaxWidth())
-            ColorControl("Colore sfondo $title", value.color) { onChange(value.copy(color = it)) }
-            OutlinedTextField(value.text, onValueChange = { onChange(value.copy(text = it.take(500))) },
-                label = { Text("Testo $title (facoltativo)") }, minLines = 2, maxLines = 5,
-                supportingText = { Text("${value.text.length}/500 · Visibile solo nell'intervallo aggiunto") }, modifier = Modifier.fillMaxWidth())
-            if (value.text.isNotBlank()) {
-                ColorControl("Colore testo $title", value.textColor) { onChange(value.copy(textColor = it)) }
-                ColorControl("Colore box $title", value.boxColor) { onChange(value.copy(boxColor = it)) }
-                LabeledSlider("Opacità box $title", value.boxOpacity, 0f..1f, "${(value.boxOpacity * 100).toInt()}%") {
-                    onChange(value.copy(boxOpacity = it))
-                }
-                LabeledSlider("Dimensione testo $title", value.fontSize, 24f..120f, "${value.fontSize.toInt()} px") {
-                    onChange(value.copy(fontSize = it))
-                }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for ((position, label) in listOf(TextPosition.TOP to "Alto", TextPosition.CENTER to "Centro", TextPosition.BOTTOM to "Basso")) {
-                        FilterChip(value.position == position, onClick = { onChange(value.copy(position = position)) }, label = { Text(label) },
-                            modifier = Modifier.semantics { contentDescription = "Allineamento $title: $label" })
+                    val number = duration.replace(',', '.').toDoubleOrNull()
+                    val valid = number != null && number.isFinite() && number in 0.0..600.0
+                    OutlinedTextField(value = duration, onValueChange = {
+                        if (it.length <= 8) {
+                            duration = it
+                            it.replace(',', '.').toDoubleOrNull()?.takeIf { n -> n.isFinite() && n in 0.0..600.0 }
+                                ?.let { n -> onChange(value.copy(durationMs = (n * 1000).toLong())) }
+                        }
+                    }, label = { Text("Durata $title (secondi)") }, isError = !valid, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        supportingText = { Text(if (valid) "0 disattiva l'intervallo · massimo 600 s" else "Inserisci 0–600 s. Il valore non è stato applicato.") },
+                        modifier = Modifier.fillMaxWidth())
+                    ColorControl("Colore sfondo $title", value.color) { onChange(value.copy(color = it)) }
+                    OutlinedTextField(value.text, onValueChange = { onChange(value.copy(text = it.take(500))) },
+                        label = { Text("Testo $title (facoltativo)") }, minLines = 2, maxLines = 5,
+                        supportingText = { Text("${value.text.length}/500 · Visibile solo nell'intervallo aggiunto") }, modifier = Modifier.fillMaxWidth())
+                    if (value.text.isNotBlank()) {
+                        ColorControl("Colore testo $title", value.textColor) { onChange(value.copy(textColor = it)) }
+                        ColorControl("Colore box $title", value.boxColor) { onChange(value.copy(boxColor = it)) }
+                        LabeledSlider("Opacità box $title", value.boxOpacity, 0f..1f, "${(value.boxOpacity * 100).toInt()}%") {
+                            onChange(value.copy(boxOpacity = it))
+                        }
+                        LabeledSlider("Dimensione testo $title", value.fontSize, 24f..120f, "${value.fontSize.toInt()} px") {
+                            onChange(value.copy(fontSize = it))
+                        }
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for ((position, label) in listOf(TextPosition.TOP to "Alto", TextPosition.CENTER to "Centro", TextPosition.BOTTOM to "Basso")) {
+                                FilterChip(value.position == position, onClick = { onChange(value.copy(position = position)) }, label = { Text(label) },
+                                    modifier = Modifier.semantics { contentDescription = "Allineamento $title: $label" })
+                            }
+                        }
                     }
-                }
-            }
                 }
             }
         }
