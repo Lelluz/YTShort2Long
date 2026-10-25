@@ -128,7 +128,7 @@ class ExportService : Service() {
                     while (isActive) {
                         val available = engine.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE
                         val progress = if (available) holder.progress.coerceIn(0, 99) else null
-                        val remaining = progress?.takeIf { it >= 3 }?.let {
+                        val remaining = progress?.takeIf { it in 3..98 }?.let {
                             ((SystemClock.elapsedRealtime() - started) / 1000.0 * (100 - it) / it).toLong()
                         }
                         ExportStore.update(ExportState(phase = ExportPhase.RENDERING, progress = progress, remainingSeconds = remaining))
@@ -153,11 +153,12 @@ class ExportService : Service() {
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle("YTShort2Long · Esportazione")
-            .setContentText(progress?.let { "Rendering $it%" } ?: "Preparazione video…")
+            .setContentText(if (progress == 99) "Completamento del video…"
+                else progress?.let { "Rendering $it%" } ?: "Preparazione video…")
             .setContentIntent(launch)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setProgress(100, progress ?: 0, progress == null)
+            .setProgress(100, progress ?: 0, progress == null || progress == 99)
             .addAction(0, "Annulla", cancel)
             .build()
     }

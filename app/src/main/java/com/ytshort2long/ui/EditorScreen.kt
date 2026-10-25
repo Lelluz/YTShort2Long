@@ -375,10 +375,16 @@ private fun ExportPanel(state: ExportState, saving: Boolean, savedFile: String?,
         Text("MP4 · H.264 / AAC · fino a 1080p · 30 fps", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (state.active) {
-            Text(if (state.phase == ExportPhase.PREPARING) "Preparazione della timeline…" else "Rendering ${state.progress?.let { "$it%" } ?: "in corso…"}")
-            state.progress?.let { LinearProgressIndicator(progress = { it / 100f }, Modifier.fillMaxWidth()) }
+            val completing = state.progress == 99
+            Text(when {
+                state.phase == ExportPhase.PREPARING -> "Preparazione della timeline…"
+                completing -> "Completamento del video…"
+                else -> "Rendering ${state.progress?.let { "$it%" } ?: "in corso…"}"
+            })
+            state.progress?.takeUnless { completing }?.let { LinearProgressIndicator(progress = { it / 100f }, Modifier.fillMaxWidth()) }
                 ?: LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text(state.remainingSeconds?.let { "Tempo rimanente stimato: ${formatDuration(it * 1000)}" } ?: "Calcolo del tempo rimanente…",
+            Text(if (completing) "Attendi il completamento del file."
+                else state.remainingSeconds?.let { "Tempo rimanente stimato: ${formatDuration(it * 1000)}" } ?: "Calcolo del tempo rimanente…",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onClick = onCancel, Modifier.fillMaxWidth()) { Text("Annulla esportazione") }
         } else {
