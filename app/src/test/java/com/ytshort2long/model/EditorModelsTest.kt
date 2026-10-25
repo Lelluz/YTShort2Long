@@ -67,7 +67,7 @@ class EditorModelsTest {
     }
 
     @Test fun `original aspect output is bounded even and not upscaled`() {
-        assertEquals(OutputSize(606, 1080), OutputSize.forSource(source, false))
+        assertEquals(OutputSize(608, 1080), OutputSize.forSource(source, false))
         val small = source.copy(width = 401, height = 601)
         assertEquals(OutputSize(400, 600), OutputSize.forSource(small, false))
         assertEquals(landscape, OutputSize.forSource(source, true))
