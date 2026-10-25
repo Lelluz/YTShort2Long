@@ -52,7 +52,7 @@ data class CanvasTransform(
 data class EditorSettings(
     val intro: PaddingSegment = PaddingSegment(),
     val outro: PaddingSegment = PaddingSegment(),
-    val landscape: Boolean = true,
+    val landscape: Boolean = false,
     val canvasColor: Int = 0xFF000000.toInt(),
     val transform: CanvasTransform = CanvasTransform(),
 ) : Serializable {

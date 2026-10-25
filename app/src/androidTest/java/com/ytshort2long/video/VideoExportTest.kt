@@ -57,6 +57,7 @@ class VideoExportTest {
         withWorkspace { work ->
             val source = makePortraitSource(work)
             val settings = EditorSettings(
+                landscape = true,
                 intro = PaddingSegment(1000, color = Color.BLUE, text = "INTRO", boxOpacity = 0f),
                 outro = PaddingSegment(1000, color = Color.YELLOW, text = "FINE", boxOpacity = 0f),
                 canvasColor = Color.MAGENTA,
@@ -91,7 +92,7 @@ class VideoExportTest {
     @Test fun zoomAndPanUseTheSameNormalizedGeometryAsPreview() = runBlocking {
         withWorkspace { work ->
             val source = makePortraitSource(work)
-            val settings = EditorSettings(canvasColor = Color.MAGENTA,
+            val settings = EditorSettings(landscape = true, canvasColor = Color.MAGENTA,
                 transform = CanvasTransform(zoom = 2f, offsetX = 0.2f, offsetY = 0.2f))
             val result = File(work, "zoomed.mp4")
             export(CompositionFactory.create(source, settings, work), result)
