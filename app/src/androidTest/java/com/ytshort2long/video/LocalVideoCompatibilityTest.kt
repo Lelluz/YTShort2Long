@@ -7,6 +7,7 @@ import android.media.MediaMetadataRetriever
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.annotation.OptIn
 import androidx.lifecycle.ViewModelProvider
 import androidx.media3.common.Player
@@ -79,6 +80,7 @@ class LocalVideoCompatibilityTest {
             ActivityScenario.launch(MainActivity::class.java).use { activity ->
                 lateinit var model: EditorViewModel
                 activity.onActivity {
+                    it.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     model = ViewModelProvider(it)[EditorViewModel::class.java]
                     model.importVideo(uri)
                 }
