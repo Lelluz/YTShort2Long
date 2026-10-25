@@ -1,7 +1,9 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@android:color/black" />
     <foreground>
-        <inset android:drawable="@drawable/app_logo" android:inset="12dp" />
+        <!-- 66/108 of the layer: keeps the complete rounded logo inside the safe circle.
+             Fractions scale with the launcher bounds, unlike a fixed dp inset. -->
+        <inset android:drawable="@drawable/app_logo" android:inset="19.444444%" />
     </foreground>
     <monochrome android:drawable="@drawable/ic_launcher" />
 </adaptive-icon>
