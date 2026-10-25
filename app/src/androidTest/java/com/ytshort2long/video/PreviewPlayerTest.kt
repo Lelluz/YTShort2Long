@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
 @OptIn(UnstableApi::class)
 @RunWith(AndroidJUnit4::class)
 class PreviewPlayerTest {
-    @Test fun pausedPreviewRedrawsAfterRepeatedCanvasChanges() = runBlocking {
+    @Test fun pausedPreviewRedrawsAfterRepeatedCanvasChanges() = runBlocking<Unit> {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val work = File(context.cacheDir, "preview-test-${UUID.randomUUID()}").apply { mkdirs() }
         var player: ExoPlayer? = null
