@@ -14,7 +14,6 @@ import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.IntentCompat
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.ExportException
@@ -92,12 +91,7 @@ class ExportService : Service() {
                 }
                 partial = target
                 val composition = CompositionFactory.create(request.source, request.settings, renderDirectory)
-                val engine = Transformer.Builder(this@ExportService)
-                    .setVideoMimeType(MimeTypes.VIDEO_H264)
-                    .setAudioMimeType(MimeTypes.AUDIO_AAC)
-                    // HDR decoder initialization and image/video transitions can exceed the
-                    // physical-device default of 10 seconds. Keep a finite stall watchdog.
-                    .setMaxDelayBetweenMuxerSamplesMs(60_000)
+                val engine = ExportEngine.builder(this@ExportService)
                     .addListener(object : Transformer.Listener {
                         override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                             val completed = File(target.parentFile, target.name.removeSuffix(".partial"))

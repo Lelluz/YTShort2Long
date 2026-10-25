@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
@@ -47,8 +46,7 @@ internal object VideoTestFixtures {
     suspend fun export(context: Context, composition: Composition, output: File) = withTimeout(120_000) {
         withContext(Dispatchers.Main) {
             suspendCancellableCoroutine { continuation ->
-                val engine = Transformer.Builder(context).setVideoMimeType(MimeTypes.VIDEO_H264)
-                    .setAudioMimeType(MimeTypes.AUDIO_AAC)
+                val engine = ExportEngine.builder(context)
                     .addListener(object : Transformer.Listener {
                         override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                             if (continuation.isActive) continuation.resume(Unit)
