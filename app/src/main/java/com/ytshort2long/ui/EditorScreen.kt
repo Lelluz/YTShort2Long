@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Tune
@@ -69,6 +72,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -234,18 +239,26 @@ private fun DurationSummary(source: VideoSource, settings: EditorSettings) {
 }
 
 @Composable
-private fun PaddingControls(title: String, value: PaddingSegment, onChange: (PaddingSegment) -> Unit) {
+internal fun PaddingControls(title: String, value: PaddingSegment, onChange: (PaddingSegment) -> Unit) {
+    var expanded by rememberSaveable(title) { mutableStateOf(false) }
+    var duration by rememberSaveable(title) { mutableStateOf(secondsText(value.durationMs)) }
+    LaunchedEffect(value.durationMs) {
+        if (duration.replace(',', '.').toDoubleOrNull()?.times(1000)?.toLong() != value.durationMs) duration = secondsText(value.durationMs)
+    }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { expanded = !expanded }
+                .semantics { stateDescription = if (expanded) "Espanso" else "Compresso" }
+                .padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text(if (value.durationMs == 0L) "Disattivata" else formatDuration(value.durationMs),
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
             }
-            var duration by remember { mutableStateOf(secondsText(value.durationMs)) }
-            LaunchedEffect(value.durationMs) {
-                if (duration.replace(',', '.').toDoubleOrNull()?.times(1000)?.toLong() != value.durationMs) duration = secondsText(value.durationMs)
-            }
+            if (expanded) {
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val number = duration.replace(',', '.').toDoubleOrNull()
             val valid = number != null && number.isFinite() && number in 0.0..600.0
             OutlinedTextField(value = duration, onValueChange = {
@@ -276,6 +289,8 @@ private fun PaddingControls(title: String, value: PaddingSegment, onChange: (Pad
                         FilterChip(value.position == position, onClick = { onChange(value.copy(position = position)) }, label = { Text(label) },
                             modifier = Modifier.semantics { contentDescription = "Allineamento $title: $label" })
                     }
+                }
+            }
                 }
             }
         }
