@@ -4,6 +4,18 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val releaseSigningNames = listOf(
+    "ANDROID_KEYSTORE_PATH",
+    "ANDROID_KEYSTORE_PASSWORD",
+    "ANDROID_KEY_ALIAS",
+    "ANDROID_KEY_PASSWORD",
+)
+val releaseSigningValues = releaseSigningNames.associateWith { System.getenv(it).orEmpty() }
+val hasReleaseSigning = releaseSigningValues.values.any { it.isNotBlank() }
+require(!hasReleaseSigning || releaseSigningValues.values.all { it.isNotBlank() }) {
+    "Incomplete release signing configuration. Set all of: ${releaseSigningNames.joinToString()}"
+}
+
 android {
     namespace = "com.ytshort2long"
     compileSdk = 36
@@ -21,8 +33,19 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlin { jvmToolchain(17) }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseSigningValues.getValue("ANDROID_KEYSTORE_PATH"))
+                storePassword = releaseSigningValues.getValue("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = releaseSigningValues.getValue("ANDROID_KEY_ALIAS")
+                keyPassword = releaseSigningValues.getValue("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
