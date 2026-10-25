@@ -75,7 +75,7 @@ class EditorModelsTest {
 
     @Test fun `timeline uses exact boundaries between padding and source`() {
         val settings = EditorSettings(intro = PaddingSegment(2500), outro = PaddingSegment(4000))
-        assertEquals(66_500, settings.totalDurationMs(source))
+        assertEquals(66_500L, settings.totalDurationMs(source))
         assertEquals(TimelineSegment.INTRO, settings.segmentAt(2499, source))
         assertEquals(TimelineSegment.VIDEO, settings.segmentAt(2500, source))
         assertEquals(TimelineSegment.VIDEO, settings.segmentAt(62_499, source))
@@ -90,23 +90,23 @@ class EditorModelsTest {
 
     @Test fun `extend preset exceeds three minutes by a full second`() {
         val settings = EditorSettings(intro = PaddingSegment(5000)).extendToThreeMinutes(source)
-        assertEquals(116_000, settings.outro.durationMs)
-        assertEquals(181_000, settings.totalDurationMs(source))
+        assertEquals(116_000L, settings.outro.durationMs)
+        assertEquals(181_000L, settings.totalDurationMs(source))
     }
 
     @Test fun `extend preset never shortens existing video or padding`() {
         val settings = EditorSettings(outro = PaddingSegment(200_000))
         assertEquals(settings, settings.extendToThreeMinutes(source))
-        assertEquals(0, EditorSettings().extendToThreeMinutes(source.copy(durationMs = 200_000)).outro.durationMs)
+        assertEquals(0L, EditorSettings().extendToThreeMinutes(source.copy(durationMs = 200_000)).outro.durationMs)
     }
 
     @Test fun `padding sanitizes duration text opacity and font limits`() {
         val segment = PaddingSegment(-1, text = "x".repeat(700), boxOpacity = Float.NaN, fontSize = 999f).validated()
-        assertEquals(0, segment.durationMs)
+        assertEquals(0L, segment.durationMs)
         assertEquals(500, segment.text.length)
         assertEquals(0.5f, segment.boxOpacity, 0f)
         assertEquals(120f, segment.fontSize, 0f)
-        assertEquals(600_000, PaddingSegment(Long.MAX_VALUE).validated().durationMs)
+        assertEquals(600_000L, PaddingSegment(Long.MAX_VALUE).validated().durationMs)
     }
 
     @Test fun `hex parser accepts RGB only and round trips negative ARGB ints`() {
