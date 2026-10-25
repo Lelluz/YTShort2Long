@@ -27,3 +27,28 @@ The five Android tests cover the import screen, real MP4 concatenation with padd
 Runtime testing found and fixed an Android 15 foreground-service compatibility issue. Visual inspection found and fixed unreadable system-bar icons with the permanent dark theme. Lint reports were regenerated after manifest changes to avoid stale incremental results.
 
 Remaining manual coverage: physical device codec/thermal performance, rotated and HDR sources, audible audio synchronization, process death, accessibility/font scaling, and the external YouTube upload flow. No real YouTube upload was performed. See README for the checklist and reproduction commands.
+
+## Version 1.0.1 — Pixel report and branding
+
+Implemented on 2026-10-25:
+- Original aspect ratio is the default; landscape canvas is opt-in.
+- Intro and outro are independent accordions, initially collapsed, with duration summaries.
+- Supplied PNG is used in the app header and adaptive launcher icon. The dark theme uses red, navy and violet accents from the logo, including slider tracks, controls and notifications.
+- Preview enables the replay cache needed by Media3 1.9.3 for `VideoFrameProcessor.REDRAW`. The previous default configuration throws when an initialized preview is redrawn. Preview HDR is tone-mapped to SDR, matching export.
+- Export unmounts the preview to release its decoder and GL resources, allows a finite 60-second muxer stall interval instead of the physical-device default of 10 seconds, and reports errors by category.
+- Canvas background colors match Media3's default non-linear SDR working space.
+
+Validation on Windows / JDK 17 / Android SDK 36; runtime tests on the existing Android 15 (API 35) emulator:
+
+| Check | Result |
+| --- | --- |
+| `:app:assembleDebug` | PASS — signed debug APK, version 1.0.1 (code 2) |
+| `:app:testDebugUnitTest` | PASS — 16 tests |
+| `:app:lintDebug` | PASS — no issues; replay-cache workaround has a narrowly scoped RestrictedApi suppression |
+| `:app:connectedDebugAndroidTest` | PASS — 7 tests, zero failures/skips |
+| `:app:assembleRelease` | PASS — optimized unsigned release APK |
+| Debug install / launch | PASS — logo, theme and import screen visually inspected |
+
+New runtime coverage checks repeated paused preview redraws using actual TextureView pixels, including a midtone canvas color, and a portrait export with a 12-second outro, audio and rotation-aware output dimensions. Existing export, transform, service, gallery/share and cancellation coverage also passes.
+
+The user's Pixel running Android 17 and the original failing source video were not available locally. The precise cause of that file's 7002 muxer timeout therefore remains unconfirmed; the resource and watchdog changes must be retested on that device. HDR tone mapping is configured but physical HDR codec support is not claimed as verified. No push was performed.
