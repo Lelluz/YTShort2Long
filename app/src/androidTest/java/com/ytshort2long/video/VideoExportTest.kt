@@ -1,6 +1,7 @@
 package com.ytshort2long.video
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -20,8 +21,11 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import com.ytshort2long.model.CanvasTransform
+import com.ytshort2long.MainActivity
+import com.ytshort2long.data.VideoFiles
 import com.ytshort2long.model.EditorSettings
 import com.ytshort2long.model.PaddingSegment
 import com.ytshort2long.model.VideoSource
@@ -35,6 +39,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -64,7 +70,14 @@ class VideoExportTest {
                 val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toLong()
                 assertTrue("Duration was $duration", abs(duration - 3200) < 120)
                 assertEquals("yes", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))
-                frame(retriever, 500_000) { assertColor(Color.BLUE, it.getPixel(50, 50)) }
+                frame(retriever, 500_000) {
+                    assertColor(Color.BLUE, it.getPixel(50, 50))
+                    val pixels = IntArray(520 * 180)
+                    it.getPixels(pixels, 0, 520, 700, 450, 520, 180)
+                    assertTrue("Intro text was not rendered", pixels.count { pixel ->
+                        Color.red(pixel) > 220 && Color.green(pixel) > 220 && Color.blue(pixel) > 220
+                    } > 100)
+                }
                 frame(retriever, 1_500_000) {
                     assertColor(Color.MAGENTA, it.getPixel(100, 540))
                     assertColor(Color.RED, it.getPixel(960, 270))
@@ -88,6 +101,47 @@ class VideoExportTest {
                     assertColor(Color.MAGENTA, it.getPixel(192, 540))
                     assertColor(Color.RED, it.getPixel(1728, 216))
                     assertColor(Color.GREEN, it.getPixel(1728, 972))
+                }
+            }
+        }
+    }
+
+    @Test fun foregroundExportCanBeSavedAndSharedThroughContentUris() = runBlocking {
+        withWorkspace { work ->
+            val source = makePortraitSource(work)
+            ActivityScenario.launch(MainActivity::class.java).use { activity ->
+                activity.onActivity { ExportStore.start(it, source, EditorSettings()) }
+                val result = withTimeout(120_000) { ExportStore.state.first { !it.active } }
+                assertEquals(result.error, ExportPhase.COMPLETE, result.phase)
+                val file = requireNotNull(result.file)
+                try {
+                    val files = VideoFiles(context)
+                    val uri = files.saveToGallery(file)
+                    try {
+                        assertEquals("video/mp4", context.contentResolver.getType(uri))
+                        assertTrue(context.contentResolver.openInputStream(uri)!!.use { it.read() } >= 0)
+                    } finally { context.contentResolver.delete(uri, null, null) }
+                    val share = files.shareIntent(file, youtube = true)
+                    assertEquals("com.google.android.youtube", share.`package`)
+                    assertTrue(share.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+                    assertEquals("content", share.clipData!!.getItemAt(0).uri.scheme)
+                } finally { file.delete() }
+            }
+        }
+    }
+
+    @Test fun cancellingForegroundExportRemovesPartialOutput() = runBlocking {
+        withWorkspace { work ->
+            val source = makePortraitSource(work)
+            ActivityScenario.launch(MainActivity::class.java).use { activity ->
+                activity.onActivity { ExportStore.start(it, source, EditorSettings(intro = PaddingSegment(600_000))) }
+                withTimeout(30_000) { ExportStore.state.first { it.phase == ExportPhase.RENDERING || it.phase == ExportPhase.ERROR } }
+                activity.onActivity { ExportStore.cancel(it) }
+                val result = withTimeout(10_000) { ExportStore.state.first { !it.active } }
+                assertEquals(result.error, ExportPhase.CANCELLED, result.phase)
+                withTimeout(10_000) {
+                    while (File(context.filesDir, "exports").listFiles()?.any { it.name.endsWith(".partial") } == true ||
+                        context.cacheDir.listFiles()?.any { it.name.startsWith("render-") } == true) delay(50)
                 }
             }
         }
