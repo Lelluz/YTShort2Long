@@ -158,17 +158,26 @@ class LocalVideoCompatibilityTest {
         @Suppress("UNREACHABLE_CODE") error("Preview did not become ready")
     }
 
-    private fun savePreview(activity: ActivityScenario<MainActivity>, view: PlayerView, output: File) {
-        activity.onActivity {
-            val frame = requireNotNull((view.videoSurfaceView as TextureView).bitmap)
-            try {
-                var visiblePixels = 0
-                for (y in 0 until frame.height step 8) for (x in 0 until frame.width step 8) {
-                    if (frame.getPixel(x, y) and 0x00FFFFFF > 0x101010) visiblePixels++
+    private suspend fun savePreview(activity: ActivityScenario<MainActivity>, view: PlayerView, output: File) {
+        withTimeout(10_000) {
+            var saved = false
+            while (!saved) {
+                activity.onActivity {
+                    check(view.player?.playerError == null) { "Preview failed before the first frame" }
+                    val frame = (view.videoSurfaceView as TextureView).bitmap
+                    if (frame != null) try {
+                        var visiblePixels = 0
+                        for (y in 0 until frame.height step 8) for (x in 0 until frame.width step 8) {
+                            if ((frame.getPixel(x, y) and 0x00FFFFFF) > 0x101010) visiblePixels++
+                        }
+                        if (visiblePixels > 20) {
+                            output.outputStream().use { frame.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                            saved = true
+                        }
+                    } finally { frame.recycle() }
                 }
-                assertTrue("Preview is blank", visiblePixels > 20)
-                output.outputStream().use { frame.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            } finally { frame.recycle() }
+                if (!saved) delay(50)
+            }
         }
     }
 
