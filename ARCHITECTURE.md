@@ -22,7 +22,7 @@ Compose emits events to EditorViewModel. StateFlow exposes source, settings, pre
 ExoPlayer handles source playback. Compose draws the source inside a clipped output frame with the same fit/zoom/translation equations used for export. Pinch and pan plus four corner handles edit the transform; sliders provide accessible alternatives. Scrubbing spans intro + source + outro, displaying the appropriate padding bitmap and seeking the source as necessary.
 
 ## Dependencies and platform boundaries
-Use the maintained Jetpack Media3 Transformer/ExoPlayer/effect stack; avoid the retired FFmpegKit binary distribution. Storage Access Framework grants eliminate READ_MEDIA_VIDEO and legacy external-storage permissions. Android 13 notification permission is requested for export notifications; the service declares its foreground type and required permissions. Target Android 15+ compatible edge-to-edge and scoped storage.
+Use Jetpack Media3 Transformer/ExoPlayer/effect with a custom GL canvas shader. Storage Access Framework grants eliminate READ_MEDIA_VIDEO and legacy external-storage permissions. Android 13 notification permission is requested for export notifications; the service declares its foreground type and required permissions. Target Android 15+ compatible edge-to-edge and scoped storage.
 
 ## Recovery and limitations
 The service survives activity recreation, but does not promise recovery after process death. A new process discards interrupted temporary files. Codec failures are surfaced with retry guidance. Device codec support, thermal limits and source formats require physical-device validation. Export duration and aspect ratio are deterministic; YouTube classification remains external.
