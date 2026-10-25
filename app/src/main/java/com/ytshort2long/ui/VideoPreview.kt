@@ -7,8 +7,10 @@ import androidx.annotation.OptIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +46,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -135,6 +138,9 @@ fun VideoPreview(
         player.setVideoEffects(VideoFrameProcessor.REDRAW)
         position = position.coerceIn(0f, total.toFloat())
     }
+    LaunchedEffect(player) {
+        player.seekTo((position.toLong() - settings.intro.durationMs).coerceIn(0, source.durationMs))
+    }
     LaunchedEffect(editable) {
         if (!editable) { playing = false; player.pause() }
     }
@@ -182,7 +188,7 @@ fun VideoPreview(
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     val accent = MaterialTheme.colorScheme.primary
     Column {
-        Box(Modifier.fillMaxWidth().aspectRatio(output.aspectRatio).background(Color(settings.canvasColor))
+        Box(Modifier.fillMaxWidth().aspectRatio(output.aspectRatio).clipToBounds().background(Color(settings.canvasColor))
             .onSizeChanged { canvasSize = it }
             .semantics { contentDescription = "Anteprima video. Usa zoom e posizione nella scheda Formato e Canvas." }) {
             AndroidView(
@@ -202,45 +208,44 @@ fun VideoPreview(
             if (editable && showHandles && segment == TimelineSegment.VIDEO) {
                 Canvas(Modifier.fillMaxSize()
                     .pointerInput(source.uri, output) {
-                        detectTransformGestures { _, pan, zoom, _ ->
-                            val old = currentSettings.transform
-                            currentTransformCallback(old.copy(zoom = old.zoom * zoom,
-                                offsetX = old.offsetX + pan.x / size.width,
-                                offsetY = old.offsetY + pan.y / size.height))
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            val live = CanvasGeometry.bounds(source.width, source.height, output, currentSettings.transform)
+                            val corner = listOf(-1f to -1f, 1f to -1f, -1f to 1f, 1f to 1f).firstOrNull { (sx, sy) ->
+                                val point = Offset((live.left + if (sx > 0) live.width else 0f) * size.width,
+                                    (live.top + if (sy > 0) live.height else 0f) * size.height)
+                                (down.position - point).getDistance() <= 24.dp.toPx()
+                            }
+                            down.consume()
+                            do {
+                                val event = awaitPointerEvent()
+                                val old = currentSettings.transform
+                                if (corner != null && event.changes.count { it.pressed } == 1) {
+                                    val change = event.changes.firstOrNull { it.id == down.id }
+                                    if (change != null && change.pressed) {
+                                        val delta = change.position - change.previousPosition
+                                        currentTransformCallback(CanvasGeometry.resizeFromCorner(source, output, old,
+                                            corner.first, corner.second, delta.x * output.width / size.width,
+                                            delta.y * output.height / size.height))
+                                    }
+                                } else if (event.changes.any { it.pressed }) {
+                                    val pan = event.calculatePan()
+                                    currentTransformCallback(old.copy(zoom = old.zoom * event.calculateZoom(),
+                                        offsetX = old.offsetX + pan.x / size.width,
+                                        offsetY = old.offsetY + pan.y / size.height))
+                                }
+                                event.changes.forEach { it.consume() }
+                            } while (event.changes.any { it.pressed })
                         }
                     }) {
                     val b = CanvasGeometry.bounds(source.width, source.height, output, settings.transform)
                     drawRect(accent, Offset(b.left * size.width, b.top * size.height),
                         Size(b.width * size.width, b.height * size.height), style = Stroke(1.dp.toPx()))
-                }
-                val bounds = CanvasGeometry.bounds(source.width, source.height, output, settings.transform)
-                for ((sx, sy) in listOf(-1f to -1f, 1f to -1f, -1f to 1f, 1f to 1f)) {
-                    val x = (bounds.left + if (sx > 0) bounds.width else 0f) * canvasSize.width
-                    val y = (bounds.top + if (sy > 0) bounds.height else 0f) * canvasSize.height
-                    Canvas(Modifier.fillMaxSize().pointerInput(source.uri, output, sx, sy) {
-                        // The full-size transparent layer observes only drags starting near its corner.
-                        awaitPointerEventScope {
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val down = event.changes.firstOrNull { it.pressed && !it.previousPressed } ?: continue
-                                val live = CanvasGeometry.bounds(source.width, source.height, output, currentSettings.transform)
-                                val corner = Offset((live.left + if (sx > 0) live.width else 0f) * size.width,
-                                    (live.top + if (sy > 0) live.height else 0f) * size.height)
-                                if ((down.position - corner).getDistance() > 24.dp.toPx()) continue
-                                down.consume()
-                                while (true) {
-                                    val next = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                                    if (!next.pressed) break
-                                    val delta = next.position - next.previousPosition
-                                    next.consume()
-                                    currentTransformCallback(CanvasGeometry.resizeFromCorner(source, output, currentSettings.transform,
-                                        sx, sy, delta.x * output.width / size.width, delta.y * output.height / size.height))
-                                }
-                            }
-                        }
-                    }) {
-                        drawCircle(accent, 6.dp.toPx(), Offset(x, y))
-                        drawCircle(Color(0xFF142214), 3.dp.toPx(), Offset(x, y))
+                    for ((sx, sy) in listOf(-1f to -1f, 1f to -1f, -1f to 1f, 1f to 1f)) {
+                        val center = Offset((b.left + if (sx > 0) b.width else 0f) * size.width,
+                            (b.top + if (sy > 0) b.height else 0f) * size.height)
+                        drawCircle(accent, 6.dp.toPx(), center)
+                        drawCircle(Color(0xFF142214), 3.dp.toPx(), center)
                     }
                 }
             }
