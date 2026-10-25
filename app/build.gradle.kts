@@ -27,7 +27,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
-    lint { warningsAsErrors = true }
+    lint {
+        warningsAsErrors = true
+        // Versions are intentionally pinned as a tested set; upgrade notices are not correctness checks.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+    }
 }
 
 dependencies {

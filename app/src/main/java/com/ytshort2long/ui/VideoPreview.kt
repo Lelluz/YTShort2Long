@@ -3,6 +3,7 @@ package com.ytshort2long.ui
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.LayoutInflater
+import android.widget.FrameLayout
 import androidx.annotation.OptIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -49,11 +50,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -185,14 +184,12 @@ fun VideoPreview(
             PaddingRenderer.render(padding, OutputSize((previewHeight * output.aspectRatio).toInt(), previewHeight))
         }
     }
-    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     val accent = MaterialTheme.colorScheme.primary
     Column {
         Box(Modifier.fillMaxWidth().aspectRatio(output.aspectRatio).clipToBounds().background(Color(settings.canvasColor))
-            .onSizeChanged { canvasSize = it }
             .semantics { contentDescription = "Anteprima video. Usa zoom e posizione nella scheda Formato e Canvas." }) {
             AndroidView(
-                factory = { LayoutInflater.from(it).inflate(R.layout.video_player, null) as PlayerView },
+                factory = { LayoutInflater.from(it).inflate(R.layout.video_player, FrameLayout(it), false) as PlayerView },
                 update = {
                     it.player = player
                     it.visibility = if (segment == TimelineSegment.VIDEO) android.view.View.VISIBLE else android.view.View.INVISIBLE

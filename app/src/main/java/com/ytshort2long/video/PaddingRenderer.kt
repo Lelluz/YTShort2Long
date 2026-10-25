@@ -6,6 +6,8 @@ import android.graphics.Paint
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withTranslation
 import com.ytshort2long.model.OutputSize
 import com.ytshort2long.model.PaddingSegment
 import com.ytshort2long.model.TextPosition
@@ -13,7 +15,7 @@ import com.ytshort2long.model.TextPosition
 /** A single renderer avoids differences between padding preview and exported image inputs. */
 object PaddingRenderer {
     fun render(segment: PaddingSegment, size: OutputSize): Bitmap {
-        val bitmap = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(size.width, size.height)
         val canvas = Canvas(bitmap)
         canvas.drawColor(segment.color)
         if (segment.text.isBlank()) return bitmap
@@ -45,10 +47,7 @@ object PaddingRenderer {
             alpha = (segment.boxOpacity * 255).toInt()
         }
         canvas.drawRoundRect(margin, boxTop, size.width - margin, boxTop + boxHeight, 12f * unit, 12f * unit, background)
-        canvas.save()
-        canvas.translate(margin + inset, boxTop + inset)
-        layout.draw(canvas)
-        canvas.restore()
+        canvas.withTranslation(margin + inset, boxTop + inset) { layout.draw(this) }
         return bitmap
     }
 }
