@@ -11,7 +11,7 @@ One Android `app` module, Kotlin, Compose Material 3, minSdk 29. Packages:
 Compose emits events to EditorViewModel. StateFlow exposes source, settings, preview position and error state. A process-scoped export repository exposes service progress independently of the activity. An export takes an immutable snapshot; edits cannot mutate an in-flight composition.
 
 ## Video pipeline
-1. Import a document URI with a persistable read grant. Extract duration, rotation-aware dimensions and audio metadata on an I/O dispatcher.
+1. Import a document URI with a persistable read grant. Extract duration and rotation-aware dimensions on an I/O dispatcher; Media3 discovers audio tracks when loading the source.
 2. Calculate output geometry (landscape 1920×1080 or original aspect ratio within 1080p). Shared scale/translation settings drive ExoPlayer preview and Media3 video effects.
 3. Render optional intro/outro as solid-color bitmaps with styled text. Media3 image inputs have explicit durations and frame rate.
 4. Concatenate intro, source and outro into one Composition. Source effects apply fit, zoom, translation, clipping and colored canvas; image segments already fill the canvas. Preserve source audio and synthesize silence for segments without audio.

@@ -65,8 +65,8 @@ Vedi [AGENT.md](AGENT.md), [ARCHITECTURE.md](ARCHITECTURE.md) e [TASKS.md](TASKS
 ## Verifica
 
 - Test JVM: fitting, crop, spostamento, ancoraggio di tutte le maniglie, limiti numerici, timeline, preset e parser Hex.
-- Test Android: avvio schermata e rendering MP4 reale da una sorgente sintetica; controllo dei pixel intro/video/outro, bande colorate, zoom/pan, dimensioni, durata e presenza della traccia audio.
-- `lintDebug` tratta gli avvisi come errori.
+- Test Android: avvio schermata e rendering MP4 reale da una sorgente sintetica; controllo dei pixel intro/video/outro, testo, bande colorate, zoom/pan, dimensioni, durata e presenza della traccia audio. Verifica del servizio in primo piano, annullamento con pulizia dei file parziali, MediaStore e URI di condivisione.
+- `lintDebug` tratta gli avvisi come errori. Sono esclusi soltanto i suggerimenti di aggiornamento delle dipendenze, perché le versioni sono fissate come insieme verificato.
 
 I risultati effettivi dell'esecuzione sono riportati in [TASKS.md](TASKS.md).
 
