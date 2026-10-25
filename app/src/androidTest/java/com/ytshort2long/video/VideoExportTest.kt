@@ -55,7 +55,7 @@ class VideoExportTest {
 
     @Test fun paddingSourceAndAudioSurviveConcatenation() = runBlocking {
         withWorkspace { work ->
-            val source = makePortraitSource(work)
+            val source = VideoTestFixtures.makePortraitSource(context, work)
             val settings = EditorSettings(
                 landscape = true,
                 intro = PaddingSegment(1000, color = Color.BLUE, text = "INTRO", boxOpacity = 0f),
@@ -63,7 +63,7 @@ class VideoExportTest {
                 canvasColor = Color.MAGENTA,
             )
             val result = File(work, "padded.mp4")
-            export(CompositionFactory.create(source, settings, work), result)
+            VideoTestFixtures.export(context, CompositionFactory.create(source, settings, work), result)
             MediaMetadataRetriever().use { retriever ->
                 retriever.setDataSource(result.absolutePath)
                 assertEquals("1920", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH))
@@ -91,11 +91,11 @@ class VideoExportTest {
 
     @Test fun zoomAndPanUseTheSameNormalizedGeometryAsPreview() = runBlocking {
         withWorkspace { work ->
-            val source = makePortraitSource(work)
+            val source = VideoTestFixtures.makePortraitSource(context, work)
             val settings = EditorSettings(landscape = true, canvasColor = Color.MAGENTA,
                 transform = CanvasTransform(zoom = 2f, offsetX = 0.2f, offsetY = 0.2f))
             val result = File(work, "zoomed.mp4")
-            export(CompositionFactory.create(source, settings, work), result)
+            VideoTestFixtures.export(context, CompositionFactory.create(source, settings, work), result)
             MediaMetadataRetriever().use { retriever ->
                 retriever.setDataSource(result.absolutePath)
                 frame(retriever, 500_000) {
@@ -109,7 +109,7 @@ class VideoExportTest {
 
     @Test fun foregroundExportCanBeSavedAndSharedThroughContentUris() = runBlocking {
         withWorkspace { work ->
-            val source = makePortraitSource(work)
+            val source = VideoTestFixtures.makePortraitSource(context, work)
             ActivityScenario.launch(MainActivity::class.java).use { activity ->
                 activity.onActivity { ExportStore.start(it, source, EditorSettings()) }
                 val result = withTimeout(120_000) { ExportStore.state.first { !it.active } }
@@ -133,7 +133,7 @@ class VideoExportTest {
 
     @Test fun cancellingForegroundExportRemovesPartialOutput() = runBlocking {
         withWorkspace { work ->
-            val source = makePortraitSource(work)
+            val source = VideoTestFixtures.makePortraitSource(context, work)
             ActivityScenario.launch(MainActivity::class.java).use { activity ->
                 activity.onActivity { ExportStore.start(it, source, EditorSettings(intro = PaddingSegment(600_000))) }
                 withTimeout(30_000) { ExportStore.state.first { it.phase == ExportPhase.RENDERING || it.phase == ExportPhase.ERROR } }
@@ -144,40 +144,6 @@ class VideoExportTest {
                     while (File(context.filesDir, "exports").listFiles()?.any { it.name.endsWith(".partial") } == true ||
                         context.cacheDir.listFiles()?.any { it.name.startsWith("render-") } == true) delay(50)
                 }
-            }
-        }
-    }
-
-    private suspend fun makePortraitSource(work: File): VideoSource {
-        val image = File(work, "source.png")
-        val bitmap = Bitmap.createBitmap(360, 640, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawColor(Color.RED)
-        canvas.drawRect(0f, 320f, 360f, 640f, Paint().apply { color = Color.GREEN })
-        image.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        bitmap.recycle()
-        val item = EditedMediaItem.Builder(MediaItem.Builder().setUri(Uri.fromFile(image))
-            .setImageDurationMs(1200).build()).setDurationUs(1_200_000).setFrameRate(30).build()
-        val video = File(work, "source.mp4")
-        export(Composition.Builder(EditedMediaItemSequence.withAudioAndVideoFrom(listOf(item))).build(), video)
-        return VideoSource(Uri.fromFile(video).toString(), video.name, 1200, 360, 640)
-    }
-
-    private suspend fun export(composition: Composition, output: File) = withTimeout(120_000) {
-        withContext(Dispatchers.Main) {
-            suspendCancellableCoroutine { continuation ->
-                val engine = Transformer.Builder(context).setVideoMimeType(MimeTypes.VIDEO_H264)
-                    .setAudioMimeType(MimeTypes.AUDIO_AAC)
-                    .addListener(object : Transformer.Listener {
-                        override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                            if (continuation.isActive) continuation.resume(Unit)
-                        }
-                        override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
-                            if (continuation.isActive) continuation.resumeWithException(exportException)
-                        }
-                    }).build()
-                continuation.invokeOnCancellation { Handler(Looper.getMainLooper()).post { engine.cancel() } }
-                engine.start(composition, output.absolutePath)
             }
         }
     }
