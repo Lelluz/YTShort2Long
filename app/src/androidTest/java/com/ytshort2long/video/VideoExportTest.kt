@@ -96,8 +96,12 @@ class VideoExportTest {
             VideoTestFixtures.export(context, CompositionFactory.create(source, settings, work), result)
             MediaMetadataRetriever().use { retriever ->
                 retriever.setDataSource(result.absolutePath)
-                assertEquals("360", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH))
-                assertEquals("640", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT))
+                // Media3 may encode portrait frames sideways and signal rotation in the MP4.
+                val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)!!.toInt()
+                val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)!!.toInt()
+                val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)!!.toInt()
+                assertEquals(360, if (rotation % 180 == 0) width else height)
+                assertEquals(640, if (rotation % 180 == 0) height else width)
                 assertEquals("yes", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))
                 assertTrue(abs(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toLong() - 13_200) < 120)
                 frame(retriever, 500_000) { assertColor(Color.RED, it.getPixel(180, 160)) }
