@@ -78,8 +78,9 @@ class LocalVideoCompatibilityTest {
                 savePreview(activity, preview, File(external, "camera-preview-original.png"))
                 println("CAMERA_PREVIEW original=PASS")
 
+                val originalPlayer = preview.player
                 activity.onActivity { model.edit { it.copy(landscape = true) } }
-                preview = awaitReadyPreview(activity, previous = preview)
+                preview = awaitReadyPreview(activity, previous = originalPlayer)
                 // Scrub inside the real file and redraw repeatedly while paused.
                 activity.onActivity { preview.player!!.seekTo(source.durationMs / 2) }
                 preview = awaitReadyPreview(activity)
@@ -141,7 +142,7 @@ class LocalVideoCompatibilityTest {
     }
 
     private suspend fun awaitReadyPreview(
-        activity: ActivityScenario<MainActivity>, previous: PlayerView? = null,
+        activity: ActivityScenario<MainActivity>, previous: Player? = null,
     ): PlayerView = withTimeout(30_000) {
         while (true) {
             var ready: PlayerView? = null
@@ -149,7 +150,7 @@ class LocalVideoCompatibilityTest {
                 val view = findPlayer(it.window.decorView)
                 val player = view?.player
                 check(player?.playerError == null) { "Preview failed: ${player?.playerError?.errorCodeName}" }
-                if (view !== previous && player?.playbackState == Player.STATE_READY &&
+                if (player !== previous && player?.playbackState == Player.STATE_READY &&
                     (view?.videoSurfaceView as? TextureView)?.isAvailable == true) ready = view
             }
             ready?.let { return@withTimeout it }
