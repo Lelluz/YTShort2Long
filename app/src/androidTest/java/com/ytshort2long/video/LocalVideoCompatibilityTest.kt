@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.media3.common.Player
 import androidx.media3.common.VideoFrameProcessor
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -59,7 +60,9 @@ class LocalVideoCompatibilityTest {
                     val keys = listOf(MediaFormat.KEY_MIME, MediaFormat.KEY_WIDTH, MediaFormat.KEY_HEIGHT,
                         MediaFormat.KEY_FRAME_RATE, MediaFormat.KEY_COLOR_STANDARD, MediaFormat.KEY_COLOR_TRANSFER,
                         MediaFormat.KEY_SAMPLE_RATE, MediaFormat.KEY_CHANNEL_COUNT)
-                    println("CAMERA_TRACK " + keys.filter(format::containsKey).joinToString { "$it=${format.getObject(it)}" })
+                    println("CAMERA_TRACK " + keys.filter(format::containsKey).joinToString {
+                        "$it=${if (it == MediaFormat.KEY_MIME) format.getString(it) else format.getNumber(it)}"
+                    })
                 }
             } finally { extractor.release() }
             println("CAMERA_SOURCE display=${source.width}x${source.height} durationMs=${source.durationMs}")
@@ -83,7 +86,7 @@ class LocalVideoCompatibilityTest {
                 for (index in 0..3) {
                     activity.onActivity {
                         model.edit { it.copy(transform = it.transform.copy(zoom = 1f + index * 0.05f)) }
-                        preview.player!!.setVideoEffects(VideoFrameProcessor.REDRAW)
+                        (preview.player as ExoPlayer).setVideoEffects(VideoFrameProcessor.REDRAW)
                     }
                     delay(100)
                 }
