@@ -69,7 +69,9 @@ class ExportService : Service() {
         try {
             val serviceType = if (Build.VERSION.SDK_INT >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
                 else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(null), serviceType)
+            // minSdk is 29. The platform API preserves the Android 15 mediaProcessing bit,
+            // which older ServiceCompat implementations mask out as an unknown type.
+            startForeground(NOTIFICATION_ID, notification(null), serviceType)
         } catch (error: Exception) {
             finish(ExportState(phase = ExportPhase.ERROR, error = "Servizio di esportazione non disponibile: ${error.localizedMessage}"))
             return START_NOT_STICKY
