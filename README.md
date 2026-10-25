@@ -5,15 +5,16 @@ Editor video Android nativo in **Kotlin, Jetpack Compose e Material 3**, con int
 ## Funzioni
 
 - Importazione con Storage Access Framework, senza accesso globale alla galleria.
-- Intro e outro indipendenti, da 0 a 600 secondi, anche frazionari.
+- Intro e outro indipendenti, da 0 a 600 secondi, anche frazionari, in accordion inizialmente chiusi.
 - Sfondo personalizzato tramite Hex `#RRGGBB`.
 - Testo distinto per intro/outro, colore, dimensione, box con colore/opacità e posizione alto/centro/basso.
-- Canvas 16:9 a 1920×1080 oppure proporzioni originali entro 1920×1080, senza ingrandimento dell'output originale.
+- Proporzioni originali di default entro 1920×1080, senza ingrandimento; canvas 16:9 a 1920×1080 attivabile.
 - Video centrato e proporzionato; pinch-to-zoom, trascinamento, quattro maniglie angolari, cursori equivalenti e ripristino.
 - Ritaglio del contenuto oltre il canvas e anteprima con lo stesso shader dell'esportazione.
 - Riproduzione e scrubber sull'intera timeline, inclusi intro e outro; audio originale conservato e silenzio negli intervalli aggiunti.
 - Preset «Estendi ad almeno 3:01», che non accorcia video o padding già più lunghi.
-- Esportazione MP4 H.264/AAC, massimo 30 fps, con servizio in primo piano, progresso reale, stima del tempo e annullamento.
+- Esportazione MP4 H.264/AAC SDR, massimo 30 fps, con servizio in primo piano, progresso reale, stima del tempo e annullamento.
+- Icona fornita dall'utente e tema scuro con accenti rossi, blu e viola ripresi dal logo.
 - Salvataggio in `Movies/YTShort2Long` e condivisione su YouTube, con selettore Android come alternativa se YouTube non è installato.
 - Ripristino della bozza dopo ricreazione dell'Activity; il rendering prosegue quando l'Activity passa in background.
 
@@ -43,9 +44,9 @@ APK installabile: `app/build/outputs/apk/debug/app-debug.apk`. La build release 
 ## Uso
 
 1. Tocca **Importa video** e seleziona il file.
-2. In **Padding e durata**, imposta intro/outro e l'eventuale testo. Sposta lo scrubber negli intervalli aggiunti per vedere il risultato.
+2. In **Padding e durata**, apri gli accordion intro/outro per impostare durata e testo. Sposta lo scrubber negli intervalli aggiunti per vedere il risultato.
 3. In **Formato e canvas**, attiva il 16:9 e regola il video con gesti o cursori. Le maniglie restano sul bounding box effettivo: quando escono dal canvas, puoi usare i cursori o ripristinare la centratura.
-4. Tocca **Esporta video**. Puoi annullare dalla schermata o dalla notifica.
+4. Tocca **Esporta video**. L'anteprima viene sospesa per liberare le risorse video. Puoi annullare dalla schermata o dalla notifica.
 5. Al termine, scegli **Salva in Galleria** o **Condividi su YouTube**. I pulsanti si riferiscono all'ultima esportazione completata; dopo ulteriori modifiche, esporta una nuova versione.
 
 L'autorizzazione alle notifiche su Android 13+ è facoltativa per il rendering. Il servizio usa `mediaProcessing` su Android 15+ e `dataSync` sulle versioni precedenti.
