@@ -13,6 +13,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.VideoFrameProcessor
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.effect.DebugTraceUtil
 import androidx.media3.ui.PlayerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -45,11 +46,20 @@ class LocalVideoCompatibilityTest {
             InstrumentationRegistry.getArguments().getString("localVideo") == "true")
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val external = requireNotNull(context.getExternalFilesDir(null))
-        val input = File(external, "camera-sample.mp4")
-        require(input.isFile) { "Local camera sample is missing" }
+        val arguments = InstrumentationRegistry.getArguments()
+        val useLatestGrant = arguments.getString("useLatestGrant") == "true"
+        val landscape = arguments.getString("exportLandscape") != "false"
+        val introMs = arguments.getString("introMs")?.toLong() ?: 1000L
         val files = VideoFiles(context)
         // Exercise a content URI, as with a document selected on the device.
-        val uri = files.saveToGallery(input)
+        val uri = if (useLatestGrant) {
+            requireNotNull(context.contentResolver.persistedUriPermissions.filter { it.isReadPermission }
+                .maxByOrNull { it.persistedTime }?.uri) { "No previously selected video is available" }
+        } else {
+            val input = File(external, "camera-sample.mp4")
+            require(input.isFile) { "Local camera sample is missing" }
+            files.saveToGallery(input)
+        }
         try {
             val source = files.inspect(uri)
             val extractor = MediaExtractor()
@@ -95,9 +105,11 @@ class LocalVideoCompatibilityTest {
                 savePreview(activity, preview, File(external, "camera-preview-landscape.png"))
                 println("CAMERA_PREVIEW landscape_seek_redraw=PASS")
 
-                val settings = EditorSettings(landscape = true,
-                    intro = PaddingSegment(1000, text = "INTRO"),
+                val settings = EditorSettings(landscape = landscape,
+                    intro = PaddingSegment(introMs, text = "INTRO"),
                     outro = PaddingSegment(2000, text = "OUTRO")).extendToThreeMinutes(source)
+                DebugTraceUtil.enableTracing = true
+                DebugTraceUtil.reset()
                 activity.onActivity { model.edit { settings }; model.export() }
                 withTimeout(10_000) {
                     while (true) {
@@ -116,6 +128,9 @@ class LocalVideoCompatibilityTest {
                     }
                     ExportStore.state.value
                 }
+                File(external, "camera-export-trace.json").writeText(DebugTraceUtil.generateTraceSummary())
+                DebugTraceUtil.enableTracing = false
+                println("CAMERA_EXPORT terminal=${result.phase} error=${result.error}")
                 assertEquals(result.error, ExportPhase.COMPLETE, result.phase)
                 val completed = requireNotNull(result.file)
                 val output = File(external, "camera-compatibility-export.mp4")
@@ -124,12 +139,15 @@ class LocalVideoCompatibilityTest {
                     MediaMetadataRetriever().use { retriever ->
                         retriever.setDataSource(output.absolutePath)
                         val expected = OutputSize.forSource(source, settings.landscape)
-                        assertEquals(expected.width.toString(), retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH))
-                        assertEquals(expected.height.toString(), retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT))
+                        val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)!!.toInt()
+                        val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)!!.toInt()
+                        val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)!!.toInt()
+                        assertEquals(expected.width, if (rotation % 180 == 0) width else height)
+                        assertEquals(expected.height, if (rotation % 180 == 0) height else width)
                         val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)!!.toLong()
                         assertTrue("Unexpected output duration: $duration", abs(duration - settings.totalDurationMs(source)) < 200)
                         assertEquals("yes", retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))
-                        for (time in listOf(500L, 1000L + source.durationMs / 2, duration - 1000)) {
+                        for (time in listOf(500L, introMs + source.durationMs / 2, duration - 1000)) {
                             val frame = retriever.getFrameAtTime(time * 1000, MediaMetadataRetriever.OPTION_CLOSEST)
                             assertNotNull("No output frame at $time ms", frame)
                             frame?.recycle()
@@ -138,7 +156,10 @@ class LocalVideoCompatibilityTest {
                     }
                 } finally { completed.delete() }
             }
-        } finally { context.contentResolver.delete(uri, null, null) }
+        } finally {
+            DebugTraceUtil.enableTracing = false
+            if (!useLatestGrant) context.contentResolver.delete(uri, null, null)
+        }
     }
 
     private suspend fun awaitReadyPreview(
