@@ -57,14 +57,14 @@ Push the workflow and signing configuration to GitHub before creating the first 
 
 ## Publish a new version
 
-1. In [`app/build.gradle.kts`](../app/build.gradle.kts), set `versionName` to the version you want to release and increase `versionCode` above every previously distributed release. For example, change `1.0.3` / code `4` to `1.0.4` / code `5`.
+1. In [`app/build.gradle.kts`](../app/build.gradle.kts), set `versionName` to the version you want to release and increase `versionCode` above every previously distributed release. For example, change `1.0.4` / code `5` to `1.0.5` / code `6`.
 2. Commit and push the version change and all intended app changes.
 3. Create an annotated tag matching `versionName`, prefixed with `v`, and push it:
 
 ```bash
-# Example, after committing and pushing the version 1.0.4 source
-git tag -a v1.0.4 -m "Release 1.0.4"
-git push origin v1.0.4
+# Example, after committing and pushing the version 1.0.5 source
+git tag -a v1.0.5 -m "Release 1.0.5"
+git push origin v1.0.5
 ```
 
 For a prerelease, use a matching `versionName` and tag, for example `1.0.4-beta.1` and `v1.0.4-beta.1`. Increase `versionCode` for prereleases too.
@@ -79,6 +79,8 @@ Follow **Actions → Publish Android release**. After both jobs succeed, the APK
 - The build is a single universal release APK with a positive `versionCode`.
 - The compiled `versionName` exactly matches the pushed tag without its leading `v`.
 - The staged APK's SHA-256 checksum still matches in the publishing job.
+
+The target SDK stays at the validated API 36. The `OldTargetApi` upgrade advisory is deliberately excluded from release gating so that newer SDKs on hosted runners do not break a tagged build. Other lint warnings still fail the build. Target-SDK upgrades require separate compatibility testing.
 
 Android emulator/device instrumentation tests are not run by this release workflow. Keep running those separately for changes to playback, rendering, or export behavior. The workflow does not compare `versionCode` with earlier releases; increasing it remains a maintainer responsibility.
 

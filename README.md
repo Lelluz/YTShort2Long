@@ -124,7 +124,7 @@ On Windows, replace `./gradlew` with `.\gradlew.bat`.
 | **Editing models** | Fit, crop, movement, corner anchoring, numeric bounds, timeline calculations, duration presets, and hex color parsing. |
 | **Android runtime** | UI startup, preview redraws, real MP4 rendering, intro/video/outro pixels, text, zoom/pan/crop, output dimensions and duration, and audio-track presence. |
 | **Export lifecycle** | Foreground service, cancellation and partial-file cleanup, MediaStore saves, and content-URI sharing. |
-| **Static analysis** | Lint warnings are treated as errors. Only dependency-upgrade advisories are excluded for the pinned toolchain. |
+| **Static analysis** | Lint warnings are treated as errors. Dependency and target-SDK upgrade advisories are excluded for the pinned, validated toolchain. |
 
 See [TASKS.md](TASKS.md) for executed checks, results, and device-specific validation history.
 
