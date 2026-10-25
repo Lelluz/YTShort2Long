@@ -91,3 +91,28 @@ The unmodified 1.0.1 pipeline reproduced the reported failure: source-loading pr
 | Physical Pixel install | PASS — versionName 1.0.2, versionCode 3; existing app data and video grants retained |
 
 The baseline/fixed traces, instrumentation logs and exported files are retained in ignored `.tools` files (`pixel-baseline-*`, `pixel-bounded-*`, `pixel-1.0.2-*`). Original videos were not altered. The physical device's temporary test package and test artifacts were removed after verification. No push was performed.
+
+## Version 1.0.3 — AMOLED palette and adaptive icon
+
+Implemented and verified on 2026-10-25:
+- Compose backgrounds and primary surfaces, launch window and system bars use pure AMOLED black `#000000`. Raised controls use neutral grays, with no blue/violet tint. Accents use the current YouTube red `#FF0033`; black content on red buttons gives approximately 5.3:1 contrast.
+- Recolored the supplied logo while retaining its composition and text. Project asset: `app/src/main/res/drawable-nodpi/app_logo.png`, 1254×1254 PNG. Generated with the built-in imagegen edit tool, then palette-normalized locally to exact red/black and neutral grays while retaining red/white edge antialiasing.
+- Adaptive foreground uses a proportional 19.444444% inset on each side: the square image spans 66 dp of the 108 dp layer at every launcher size. Its rounded artwork fits within a measured radius of 31.488 dp, inside the 33 dp safe circle. Background remains full-bleed black. The monochrome vector also fits inside that circle.
+- Version is 1.0.3 / code 4. No media-processing behavior changed.
+
+| Check | Result |
+| --- | --- |
+| `:app:assembleDebug` / `:app:assembleRelease` | PASS — signed debug APK and optimized unsigned release APK |
+| `:app:testDebugUnitTest` | PASS — 16 tests, zero failures |
+| `:app:lintDebug` | PASS — no issues |
+| `:app:connectedDebugAndroidTest` filtered to `EditorScreenTest` | PASS — one UI smoke test on the Android 15 emulator |
+| Pixel palette / geometric analysis | PASS — 38,783 exact `#FF0033` pixels; remaining chromatic pixels are red/white edge antialiasing; all other pixels are neutral; artwork radius < 33 dp |
+| Emulator install / launch / circular launcher icon | PASS — version 1.0.3 installed, black interface and complete icon visually inspected |
+
+Evidence is retained in ignored `.tools/amoled-build.log`, `.tools/amoled-final-check.log`, `.tools/amoled-editor.png`, `.tools/amoled-launcher.png` and the local palette/geometry scripts. The video-export instrumentation suite was not rerun for this visual-only change; no physical device was connected during this verification. Local Conventional Commits only; no push.
+
+Specifications: [Android adaptive icons](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive), [Google's YouTube color palette](https://partnermarketinghub.withgoogle.com/brands/youtube-kids/visual-identity/color-palette/).
+
+Final imagegen prompt (edit target: the original project PNG; built-in tool, opaque background):
+
+> Use case: precise-object-edit. Edit target: the supplied YTShort2Long app logo. Keep the exact composition, lettering YTShort2Long / Shorts / VIDEO EDITOR, phone on left, rightward conversion arrow, video player on right, white rounded-square tile, and current framing and outer black margins. Change only the palette: replace ALL navy blue, violet and blue portions (phone outline, right video player body, arrow interior etc) with flat pure AMOLED black #000000. Replace ALL dark or muted red and orange-red portions with solid contemporary YouTube red #FF0033, including YT lettering, Shorts symbols and red portion of playback progress bar. Replace multicolor gradients with crisp black/red separation; no blue or violet pixels, no colored shadows. Keep existing white areas and neutral gray details, lettering exactly as provided. Outside tile must be pure #000000, white tile position and size unchanged (roughly central 75% of square canvas). Keep geometry and proportions unchanged, clean anti-aliased flat brand graphic. This is a recolor of the supplied logo, not a new logo.

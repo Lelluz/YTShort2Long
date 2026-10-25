@@ -14,7 +14,7 @@ Editor video Android nativo in **Kotlin, Jetpack Compose e Material 3**, con int
 - Riproduzione e scrubber sull'intera timeline, inclusi intro e outro; audio originale conservato e silenzio negli intervalli aggiunti.
 - Preset «Estendi ad almeno 3:01», che non accorcia video o padding già più lunghi.
 - Esportazione MP4 H.264/AAC SDR, massimo 30 fps, con servizio in primo piano, progresso reale, stima del tempo e annullamento.
-- Icona fornita dall'utente e tema scuro con accenti rossi, blu e viola ripresi dal logo.
+- Logo ricolorato con nero AMOLED `#000000` e rosso YouTube `#FF0033`, icona adattiva entro l'area sicura Android e interfaccia nera con accenti rossi e dettagli grigi neutri.
 - Salvataggio in `Movies/YTShort2Long` e condivisione su YouTube, con selettore Android come alternativa se YouTube non è installato.
 - Ripristino della bozza dopo ricreazione dell'Activity; il rendering prosegue quando l'Activity passa in background.
 
