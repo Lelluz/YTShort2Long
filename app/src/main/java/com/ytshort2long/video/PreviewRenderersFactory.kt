@@ -1,6 +1,7 @@
 package com.ytshort2long.video
 
 import android.content.Context
+import android.annotation.SuppressLint
 import android.os.Handler
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
@@ -34,6 +35,9 @@ class PreviewRenderersFactory(context: Context) : DefaultRenderersFactory(contex
             .setEventListener(eventListener)
             .setMaxDroppedFramesToNotify(50)
         out += object : MediaCodecVideoRenderer(builder) {
+            // Media3 1.9.3 exposes redraw publicly but restricts the cache configuration.
+            // Keep this workaround local to the renderer while that dependency is pinned.
+            @SuppressLint("RestrictedApi")
             override fun createPlaybackVideoGraphWrapper(
                 context: Context,
                 videoFrameReleaseControl: VideoFrameReleaseControl,
