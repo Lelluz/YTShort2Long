@@ -71,6 +71,23 @@ Vedi [AGENT.md](AGENT.md), [ARCHITECTURE.md](ARCHITECTURE.md) e [TASKS.md](TASKS
 
 I risultati effettivi dell'esecuzione sono riportati in [TASKS.md](TASKS.md).
 
+### Prova facoltativa con un video locale
+
+`LocalVideoCompatibilityTest` verifica un video reale fornito localmente: importazione tramite content URI, anteprima originale/16:9, seek e redraw, rilascio del player durante l'export, MP4 completo con intro/outro e traccia audio. Il video non viene incluso nel repository. Senza l'argomento `localVideo=true`, questa prova viene saltata.
+
+Con un emulatore/dispositivo connesso e `adb` nel PATH:
+
+```powershell
+.\gradlew.bat :app:assembleDebug :app:assembleDebugAndroidTest
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell mkdir -p /sdcard/Android/data/com.ytshort2long/files
+adb push "percorso-del-video.mp4" /sdcard/Android/data/com.ytshort2long/files/camera-sample.mp4
+adb shell am instrument -w -r -e class com.ytshort2long.video.LocalVideoCompatibilityTest -e localVideo true com.ytshort2long.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Le due immagini di anteprima e `camera-compatibility-export.mp4` restano nella stessa directory del dispositivo per l'ispezione. La copia temporanea in MediaStore viene eliminata al termine. Il test mantiene un limite di 15 minuti per il rendering e controlla fotogrammi in intro, video e outro.
+
 ### Verifiche su dispositivo fisico
 
 - Video verticali con metadata di rotazione 90°/270°, orizzontali, silenziosi e con audio udibile.
