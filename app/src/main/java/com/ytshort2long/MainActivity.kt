@@ -16,6 +16,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
+        window.isNavigationBarContrastEnforced = false
         setContent {
             YTShort2LongTheme { EditorScreen(viewModel()) }
         }
