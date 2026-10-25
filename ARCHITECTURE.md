@@ -26,3 +26,7 @@ Use Jetpack Media3 Transformer/ExoPlayer/effect with a custom GL canvas shader. 
 
 ## Recovery and limitations
 The service survives activity recreation, but does not promise recovery after process death. A new process discards interrupted temporary files. Codec failures are surfaced with retry guidance. Device codec support, thermal limits and source formats require physical-device validation. Export duration and aspect ratio are deterministic; YouTube classification remains external.
+
+## Encoder flow control
+
+`ExportEngine` supplies the same Transformer configuration to the service and codec tests. At most three video frames may be in the encoder at once. Without this bound, the Pixel 7a on API 37 reproducibly blocks the GL thread submitting an outro frame while the muxer waits for video to catch up with audio. The finite queue applies backpressure and enables Media3's drained-frame completion check for encoders that omit a final EOS buffer. The finite muxer watchdog remains enabled; successful output is still reported only by Transformer's completion callback. When source-loading progress reaches 99%, the UI and notification show an indeterminate completion indicator and stop displaying a remaining-time estimate.

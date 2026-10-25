@@ -88,6 +88,8 @@ adb shell am instrument -w -r -e class com.ytshort2long.video.LocalVideoCompatib
 
 Le due immagini di anteprima e `camera-compatibility-export.mp4` restano nella stessa directory del dispositivo per l'ispezione. La copia temporanea in MediaStore viene eliminata al termine. Il test mantiene un limite di 15 minuti per il rendering e controlla fotogrammi in intro, video e outro.
 
+Per provare l'ultimo video già selezionato nell'app, aggiungi `-e useLatestGrant true`: viene usato il permesso URI persistente e il video originale non viene eliminato. `-e exportLandscape false` verifica l'output nelle proporzioni originali; `-e introMs 0` esclude l'intro. Il test salva anche `camera-export-trace.json`, contenente i contatori e i timestamp della pipeline. Sui dispositivi fisici sblocca lo schermo prima della prova; il test lo mantiene acceso fino alla fine. Se sono collegati più dispositivi, specifica il seriale tramite `adb -s`.
+
 ### Verifiche su dispositivo fisico
 
 - Video verticali con metadata di rotazione 90°/270°, orizzontali, silenziosi e con audio udibile.
