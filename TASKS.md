@@ -71,3 +71,23 @@ Source inspected on the Android 15 emulator: HEVC/H.265 SDR, encoded 1920×1080 
 | Test APK build and `:app:lintDebug` | PASS |
 
 The exported MP4 (71,300,199 bytes), preview images and test evidence are retained under the ignored `.tools` directory for local review. This sample did not reproduce the reported errors in 1.0.1 on the emulator. No additional production-code change was needed. Physical Pixel / Android 17 verification and the original failing video's exact cause remain outside the executed coverage. All media processing stayed local; no push was performed.
+
+## Version 1.0.2 — physical Pixel encoder deadlock
+
+On 2026-10-25 the user's Pixel 7a became available over USB, running Android 17 / API 37. The most recently granted video was tested through its existing read permission, without copying or deleting the original: portrait HEVC SDR, 30 fps, 68,427 ms, AAC stereo / 48 kHz.
+
+The unmodified 1.0.1 pipeline reproduced the reported failure: source-loading progress reached 99%, then export failed with 7002. Media3 tracing showed GL output blocking in the encoder surface queue during the outro, around 147 seconds of the 181-second timeline. The audio muxer subsequently waited for video and the finite watchdog fired. Increasing the timeout had not resolved that deadlock.
+
+`ExportEngine` now limits in-flight encoder frames to three. This applies backpressure before the surface queue fills and enables Media3's existing completion check after all submitted frames drain, including encoders that omit their final EOS output. The service and test fixtures use the same configuration. The watchdog remains finite and completion still requires the Transformer's success callback. UI/notification completion is indeterminate after 99%, with no misleading short remaining-time estimate.
+
+| Check | Result |
+| --- | --- |
+| Physical Pixel: same source, original aspect, no intro, outro to 3:01 | PASS — 608×1080 display, 181,023 ms, audio, readable source/outro frames; test 84.472 s |
+| Physical Pixel: final 1.0.2, 16:9, 1-second intro, outro to 3:01 | PASS — 1920×1080, 181,033 ms, audio, readable intro/source/outro frames; test 64.685 s |
+| `:app:testDebugUnitTest` | PASS — 16 tests |
+| Android 15 emulator instrumentation | PASS — all 7 regular runtime tests, 31.905 s |
+| `:app:lintDebug` | PASS — no issues |
+| Debug/test APK and optimized unsigned release builds | PASS |
+| Physical Pixel install | PASS — versionName 1.0.2, versionCode 3; existing app data and video grants retained |
+
+The baseline/fixed traces, instrumentation logs and exported files are retained in ignored `.tools` files (`pixel-baseline-*`, `pixel-bounded-*`, `pixel-1.0.2-*`). Original videos were not altered. The physical device's temporary test package and test artifacts were removed after verification. No push was performed.
