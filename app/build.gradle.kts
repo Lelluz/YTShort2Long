@@ -23,8 +23,8 @@ android {
         applicationId = "com.ytshort2long"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true }
@@ -54,6 +54,8 @@ android {
         warningsAsErrors = true
         // Versions are intentionally pinned as a tested set; upgrade notices are not correctness checks.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // API 36 is the validated target; a target upgrade requires separate compatibility testing.
+        disable += "OldTargetApi"
     }
 }
 
