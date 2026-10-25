@@ -186,6 +186,7 @@ fun VideoPreview(
         }
     }
     val accent = MaterialTheme.colorScheme.primary
+    val handleCenter = MaterialTheme.colorScheme.onPrimary
     Column {
         Box(Modifier.fillMaxWidth().aspectRatio(output.aspectRatio).clipToBounds().background(Color(settings.canvasColor))
             .semantics { contentDescription = "Anteprima video. Usa zoom e posizione nella scheda Formato e Canvas." }) {
@@ -243,7 +244,7 @@ fun VideoPreview(
                         val center = Offset((b.left + if (sx > 0) b.width else 0f) * size.width,
                             (b.top + if (sy > 0) b.height else 0f) * size.height)
                         drawCircle(accent, 6.dp.toPx(), center)
-                        drawCircle(Color(0xFF142214), 3.dp.toPx(), center)
+                        drawCircle(handleCenter, 3.dp.toPx(), center)
                     }
                 }
             }

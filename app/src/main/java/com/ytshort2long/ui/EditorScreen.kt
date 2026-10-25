@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -79,9 +80,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ytshort2long.data.VideoFiles
+import com.ytshort2long.R
 import com.ytshort2long.model.CanvasTransform
 import com.ytshort2long.model.EditorSettings
 import com.ytshort2long.model.PaddingSegment
@@ -115,9 +118,7 @@ fun EditorScreen(viewModel: EditorViewModel) {
             .padding(horizontal = 20.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Surface(color = MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(14.dp)) {
-                        Icon(Icons.Rounded.Movie, null, Modifier.padding(12.dp).size(26.dp), tint = MaterialTheme.colorScheme.onPrimary)
-                    }
+                    Image(painterResource(R.drawable.app_logo), "Logo YTShort2Long", Modifier.size(64.dp))
                     Column(Modifier.weight(1f)) {
                         Text("YTShort2Long", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("VIDEO STUDIO  /  TUTTO SUL TUO DISPOSITIVO", style = MaterialTheme.typography.labelSmall,
