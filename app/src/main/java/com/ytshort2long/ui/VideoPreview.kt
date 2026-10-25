@@ -77,6 +77,7 @@ import com.ytshort2long.model.formatDuration
 import com.ytshort2long.model.segmentAt
 import com.ytshort2long.video.CanvasEffect
 import com.ytshort2long.video.PaddingRenderer
+import com.ytshort2long.video.PreviewRenderersFactory
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -104,7 +105,7 @@ fun VideoPreview(
     val total = settings.totalDurationMs(source)
     val segment = settings.segmentAt(position.toLong(), source)
     val player = remember(source.uri, output) {
-        ExoPlayer.Builder(context).build().apply {
+        ExoPlayer.Builder(context, PreviewRenderersFactory(context)).build().apply {
             setVideoEffects(listOf(CanvasEffect(output) { settingsRef.get() }))
             setSeekParameters(SeekParameters.EXACT)
             setMediaItem(MediaItem.fromUri(source.uri))
