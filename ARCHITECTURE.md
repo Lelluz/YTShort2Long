@@ -15,7 +15,7 @@ Compose emits events to EditorViewModel. StateFlow exposes source, settings, pre
 2. Calculate output geometry (landscape 1920×1080 or original aspect ratio within 1080p). Shared scale/translation settings drive ExoPlayer preview and Media3 video effects.
 3. Render optional intro/outro as solid-color bitmaps with styled text. Media3 image inputs have explicit durations and frame rate.
 4. Concatenate intro, source and outro into one Composition. Source effects apply fit, zoom, translation, clipping and colored canvas; image segments already fill the canvas. Preserve source audio and synthesize silence for segments without audio.
-5. Media3 Transformer exports H.264/AAC MP4 through the hardware codecs into private storage. A foreground dataSync service polls progress, estimates remaining time and supports cancellation.
+5. Media3 Transformer exports H.264/AAC MP4 through the hardware codecs into private storage. A foreground service (`mediaProcessing` on Android 15+, `dataSync` on older releases) polls progress, estimates remaining time and supports cancellation.
 6. On success, save to MediaStore Movies/YTShort2Long or share a FileProvider content URI to YouTube (fall back to the Android chooser).
 
 ## Preview

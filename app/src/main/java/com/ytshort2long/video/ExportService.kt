@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
+import android.os.Build
 import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
@@ -66,7 +67,9 @@ class ExportService : Service() {
             return START_NOT_STICKY
         }
         try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            val serviceType = if (Build.VERSION.SDK_INT >= 35) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
+                else ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(null), serviceType)
         } catch (error: Exception) {
             finish(ExportState(phase = ExportPhase.ERROR, error = "Servizio di esportazione non disponibile: ${error.localizedMessage}"))
             return START_NOT_STICKY
