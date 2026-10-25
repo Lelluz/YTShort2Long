@@ -116,3 +116,23 @@ Specifications: [Android adaptive icons](https://developer.android.com/develop/u
 Final imagegen prompt (edit target: the original project PNG; built-in tool, opaque background):
 
 > Use case: precise-object-edit. Edit target: the supplied YTShort2Long app logo. Keep the exact composition, lettering YTShort2Long / Shorts / VIDEO EDITOR, phone on left, rightward conversion arrow, video player on right, white rounded-square tile, and current framing and outer black margins. Change only the palette: replace ALL navy blue, violet and blue portions (phone outline, right video player body, arrow interior etc) with flat pure AMOLED black #000000. Replace ALL dark or muted red and orange-red portions with solid contemporary YouTube red #FF0033, including YT lettering, Shorts symbols and red portion of playback progress bar. Replace multicolor gradients with crisp black/red separation; no blue or violet pixels, no colored shadows. Keep existing white areas and neutral gray details, lettering exactly as provided. Outside tile must be pure #000000, white tile position and size unchanged (roughly central 75% of square canvas). Keep geometry and proportions unchanged, clean anti-aliased flat brand graphic. This is a recolor of the supplied logo, not a new logo.
+
+## Automated GitHub APK releases
+
+Implemented on 2026-10-25:
+- `.github/workflows/release.yml` publishes on pushed `v*` version tags, using official actions pinned to verified commit SHAs. The build job has read-only contents access; the publishing job alone has write access. Prerelease tags produce prereleases without replacing the latest stable download.
+- Release signing reads four environment variables, with immediate rejection of incomplete configuration. Without signing variables, local builds retain their unsigned-release behavior. Keystores and generated release assets are ignored by Git.
+- CI checks secrets, runs release-tooling tests, JVM tests and lint, builds and verifies a signed APK, validates the compiled version against the tag, and publishes the APK plus its SHA-256 checksum with generated release notes. Device instrumentation is not part of this workflow.
+- README includes a stable latest-APK download button. `docs/RELEASING.md` explains key creation/reuse, the four GitHub repository secrets, signing locally, publishing version tags, and troubleshooting.
+
+| Check | Result |
+| --- | --- |
+| `actionlint` 1.7.12 | PASS — workflow schema, expressions and action inputs; optional shellcheck/pyflakes integrations disabled |
+| `python -W error -m unittest discover -s scripts/tests -v` | PASS — 8 tests covering asset/checksum staging, stable/prerelease versions, mismatched/invalid tags, debug/split outputs, unsigned/unexpected filenames, missing/empty APKs and invalid version codes |
+| `:app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease` without signing variables | PASS — JVM suite remains 16 passing tests (Gradle reused its valid test outputs); lint reports no issues; debug and unsigned release builds succeed |
+| Partial signing configuration | PASS — Gradle rejects an alias supplied without the other signing settings |
+| Signed release build with a disposable local test keystore | PASS — Android `apksigner verify` confirms APK Signature Scheme v2; actual compiled 1.0.3 metadata matches `v1.0.3`; staging and checksum verification succeed |
+| Post-test cleanup | PASS — disposable signing key deleted, test APK isolated under ignored `.tools/release-verified-test`, normal release output restored to unsigned |
+| README local links, anchors and images | PASS — 25 references checked, local paths and anchors valid |
+
+Evidence is retained in ignored `.tools/release-unsigned-check.log`, `.tools/release-incomplete-signing.log`, `.tools/release-signed-check.log`, `.tools/release-signature-check.log`, `.tools/release-restored-unsigned.log`, and `.tools/verify-release-signing.ps1`. No permanent production signing key was generated. GitHub repository secrets were not configured, no tag was pushed, and no GitHub Actions run or public Release was created. Remote publishing remains to be verified after the maintainer completes the one-time setup and pushes a version tag. Changes are committed locally; no push.
